@@ -1,0 +1,66 @@
+--- ../src-base/minecraft/org/bukkit/command/SimpleCommandMap.java
++++ ../src-work/minecraft/org/bukkit/command/SimpleCommandMap.java
+@@ -11,6 +11,7 @@
+ import java.util.Map;
+ import java.util.regex.Pattern;
+ 
++import io.github.crucible.command.CommandRegistrationFilter;
+ import org.apache.commons.lang.Validate;
+ import org.bukkit.Server;
+ import org.bukkit.command.defaults.*;
+@@ -35,7 +36,7 @@
+         register("bukkit", new VersionCommand("version"));
+         register("bukkit", new ReloadCommand("reload"));
+         register("bukkit", new PluginsCommand("plugins"));
+-        register("bukkit", new TimingsCommand("timings"));
++        register("bukkit", new co.aikar.timings.TimingsCommand("timings"));
+     }
+ 
+     public void setFallbackCommands() {
+@@ -100,6 +101,7 @@
+      * {@inheritDoc}
+      */
+     public boolean register(String label, String fallbackPrefix, Command command) {
++        command.timings = co.aikar.timings.TimingsManager.getCommandTiming(fallbackPrefix, command); // Paper
+         label = label.toLowerCase().trim();
+         fallbackPrefix = fallbackPrefix.toLowerCase().trim();
+         boolean registered = register(label, command, false, fallbackPrefix);
+@@ -135,6 +137,11 @@
+      */
+     private synchronized boolean register(String label, Command command, boolean isAlias, String fallbackPrefix) {
+         knownCommands.put(fallbackPrefix + ":" + label, command);
++        // Crucible start - leave the bare name free when the config asks for it, keeping owner:label reachable
++        if (CommandRegistrationFilter.isBlocked(fallbackPrefix, label, command)) {
++            return false;
++        }
++        // Crucible end
+         if ((command instanceof VanillaCommand || isAlias) && knownCommands.containsKey(label)) {
+             // Request is for an alias/fallback command and it conflicts with
+             // a existing command or previous alias ignore it
+@@ -167,17 +174,25 @@
+         if (args.length == 0) {
+             return false;
+         }
+-
++        
+         String sentCommandLabel = args[0].toLowerCase();
+         Command target = getCommand(sentCommandLabel);
+ 
+         if (target == null) {
+             return false;
+         }
++        
++        // Paper start - Plugins do weird things to workaround normal registration
++        if (target.timings == null) {
++            target.timings = co.aikar.timings.TimingsManager.getCommandTiming(null, target);
++        }
++        // Paper end
+ 
+         try {
++            try (co.aikar.timings.Timing ignored = target.timings.startTiming()) { // Paper - use try with resources
+             // Note: we don't return the result of target.execute as thats success / failure, we return handled (true) or not handled (false)
+             target.execute(sender, sentCommandLabel, Arrays_copyOfRange(args, 1, args.length));
++            } // target.timings.stopTiming(); // Spigot // Paper
+         } catch (CommandException ex) {
+             throw ex;
+         } catch (Throwable ex) {

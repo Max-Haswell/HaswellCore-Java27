@@ -1,0 +1,229 @@
+--- ../src-base/minecraft/org/bukkit/World.java
++++ ../src-work/minecraft/org/bukkit/World.java
+@@ -7,6 +7,8 @@
+ import java.util.List;
+ import java.util.Map;
+ import java.util.UUID;
++import java.util.function.Consumer;
++import java.util.function.Predicate;
+ 
+ import org.bukkit.block.Biome;
+ import org.bukkit.block.Block;
+@@ -15,8 +17,13 @@
+ import org.bukkit.inventory.ItemStack;
+ import org.bukkit.metadata.Metadatable;
+ import org.bukkit.plugin.messaging.PluginMessageRecipient;
++import org.bukkit.util.BoundingBox;
+ import org.bukkit.util.Vector;
+ 
++import net.minecraft.world.WorldServer;
++import org.jetbrains.annotations.NotNull;
++import org.jetbrains.annotations.Nullable;
++
+ /**
+  * Represents a world, which may contain entities, chunks and blocks
+  */
+@@ -138,6 +145,15 @@
+     public boolean isChunkLoaded(Chunk chunk);
+ 
+     /**
++     * Checks if the {@link Chunk} at the specified coordinates is generated
++     *
++     * @param x X-coordinate of the chunk
++     * @param z Z-coordinate of the chunk
++     * @return true if the chunk is generated, otherwise false
++     */
++    public boolean isChunkGenerated(int x, int z);
++
++    /**
+      * Gets an array of all loaded {@link Chunk}s
+      *
+      * @return Chunk[] containing all loaded chunks
+@@ -296,6 +312,18 @@
+     public Item dropItem(Location location, ItemStack item);
+ 
+     /**
++     * Drops an item at the specified {@link Location}
++     * Note that functions will run before the entity is spawned
++     *
++     * @param location Location to drop the item
++     * @param item ItemStack to drop
++     * @param function the function to be run before the entity is spawned.
++     * @return ItemDrop entity created as a result of this method
++     */
++    @NotNull
++    public Item dropItem(@NotNull Location location, @NotNull ItemStack item, @Nullable Consumer<Item> function);
++
++    /**
+      * Drops an item at the specified {@link Location} with a random offset
+      *
+      * @param location Location to drop the item
+@@ -305,6 +333,17 @@
+     public Item dropItemNaturally(Location location, ItemStack item);
+ 
+     /**
++     * Drops an item at the specified {@link Location} with a random offset
++     * Note that functions will run before the entity is spawned
++     *
++     * @param location Location to drop the item
++     * @param item ItemStack to drop
++     * @param function the function to be run before the entity is spawned.
++     * @return ItemDrop entity created as a result of this method
++     */
++    public Item dropItemNaturally(Location location, ItemStack item, Consumer<Item> function);
++
++    /**
+      * Creates an {@link Arrow} entity at the given {@link Location}
+      *
+      * @param location Location to spawn the arrow
+@@ -451,6 +490,74 @@
+     public UUID getUID();
+ 
+     /**
++     * Returns a list of entities within a bounding box centered around a
++     * Location.
++     * <p>
++     * This may not consider entities in currently unloaded chunks. Some
++     * implementations may impose artificial restrictions on the size of the
++     * search bounding box.
++     *
++     * @param location The center of the bounding box
++     * @param x 1/2 the size of the box along x axis
++     * @param y 1/2 the size of the box along y axis
++     * @param z 1/2 the size of the box along z axis
++     * @return the collection of entities near location. This will always be a
++     *      non-null collection.
++     */
++    @NotNull
++    public Collection<Entity> getNearbyEntities(@NotNull Location location, double x, double y, double z);
++
++    /**
++     * Returns a list of entities within a bounding box centered around a
++     * Location.
++     * <p>
++     * This may not consider entities in currently unloaded chunks. Some
++     * implementations may impose artificial restrictions on the size of the
++     * search bounding box.
++     *
++     * @param location The center of the bounding box
++     * @param x 1/2 the size of the box along x axis
++     * @param y 1/2 the size of the box along y axis
++     * @param z 1/2 the size of the box along z axis
++     * @param filter only entities that fulfill this predicate are considered,
++     *     or <code>null</code> to consider all entities
++     * @return the collection of entities near location. This will always be a
++     *     non-null collection.
++     */
++    @NotNull
++    public Collection<Entity> getNearbyEntities(@NotNull Location location, double x, double y, double z, @Nullable Predicate<Entity> filter);
++
++    /**
++     * Returns a list of entities within the given bounding box.
++     * <p>
++     * This may not consider entities in currently unloaded chunks. Some
++     * implementations may impose artificial restrictions on the size of the
++     * search bounding box.
++     *
++     * @param boundingBox the bounding box
++     * @return the collection of entities within the bounding box, will always
++     *     be a non-null collection
++     */
++    @NotNull
++    public Collection<Entity> getNearbyEntities(@NotNull BoundingBox boundingBox);
++
++    /**
++     * Returns a list of entities within the given bounding box.
++     * <p>
++     * This may not consider entities in currently unloaded chunks. Some
++     * implementations may impose artificial restrictions on the size of the
++     * search bounding box.
++     *
++     * @param boundingBox the bounding box
++     * @param filter only entities that fulfill this predicate are considered,
++     *     or <code>null</code> to consider all entities
++     * @return the collection of entities within the bounding box, will always
++     *     be a non-null collection
++     */
++    @NotNull
++    public Collection<Entity> getNearbyEntities(@NotNull BoundingBox boundingBox, @Nullable Predicate<Entity> filter);
++
++    /**
+      * Gets the default spawn {@link Location} of this world
+      *
+      * @return The spawn location of this world
+@@ -1155,6 +1262,56 @@
+      */
+     public boolean isGameRule(String rule);
+ 
++    // Spigot start
++    public class Spigot
++    {
++
++        /**
++         * Plays an effect to all players within a default radius around a given
++         * location.
++         *
++         * @param location the {@link Location} around which players must be to
++         * see the effect
++         * @param effect the {@link Effect}
++         * @throws IllegalArgumentException if the location or effect is null.
++         * It also throws when the effect requires a material or a material data
++         */
++        public void playEffect(Location location, Effect effect)
++        {
++            throw new UnsupportedOperationException( "Not supported yet." );
++        }
++
++        /**
++         * Plays an effect to all players within a default radius around a given
++         * location. The effect will use the provided material (and material
++         * data if required). The particle's position on the client will be the
++         * given location, adjusted on each axis by a normal distribution with
++         * mean 0 and standard deviation given in the offset parameters, each
++         * particle has independently calculated offsets. The effect will have
++         * the given speed and particle count if the effect is a particle. Some
++         * effect will create multiple particles.
++         *
++         * @param location the {@link Location} around which players must be to
++         * see the effect
++         * @param effect effect the {@link Effect}
++         * @param id the item/block/data id for the effect
++         * @param data the data value of the block/item for the effect
++         * @param offsetX the amount to be randomly offset by in the X axis
++         * @param offsetY the amount to be randomly offset by in the Y axis
++         * @param offsetZ the amount to be randomly offset by in the Z axis
++         * @param speed the speed of the particles
++         * @param particleCount the number of particles
++         * @param radius the radius around the location
++         */
++        public void playEffect(Location location, Effect effect, int id, int data, float offsetX, float offsetY, float offsetZ, float speed, int particleCount, int radius)
++        {
++            throw new UnsupportedOperationException( "Not supported yet." );
++        }
++    }
++
++    Spigot spigot();
++    // Spigot end
++
+     /**
+      * Represents various map environment types that a world may be
+      */
+@@ -1203,10 +1360,18 @@
+             return lookup.get(id);
+         }
+ 
++        // Cauldron start - allow forge to register environments
++        public static void registerEnvironment(Environment env) {
++            lookup.put(env.getId(),env);
++        }
++        // Cauldron end
++
+         static {
+             for (Environment env : values()) {
+                 lookup.put(env.getId(), env);
+             }
+         }
+     }
++    
++    public abstract WorldServer getWorldServer();
+ }
