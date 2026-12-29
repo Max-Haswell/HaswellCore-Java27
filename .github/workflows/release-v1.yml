@@ -102,8 +102,8 @@ jobs:
 
           ## Установка
 
-          1. Скачайте `HaswellCore.Java27-v1.jar` (раздел Assets ниже).
-          2. Поместите jar в рабочую папку сервера и запустите: `java -jar HaswellCore.Java27-v1.jar nogui`.
+          1. Скачайте `HaswellCore.Java27-v1.jar` и `java9args.txt` (раздел Assets ниже).
+          2. Поместите файлы в рабочую папку сервера и запустите: `java @java9args.txt -jar HaswellCore.Java27-v1.jar nogui`.
           3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте `HaswellCore.Java27-v1-libraries.zip` в корень сервера.
         files: |
           build/distributions/*
