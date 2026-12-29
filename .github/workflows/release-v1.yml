@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  gists: write
 
 jobs:
   build:
@@ -36,12 +37,13 @@ jobs:
         set -o pipefail
         ./gradlew buildPackages 2>&1 | tee /tmp/build.log
 
-    - name: Upload build log on failure
+    - name: Upload build log to gist on failure
       if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-log
-        path: /tmp/build.log
+      run: |
+        GIST_URL=$(gh gist create --desc "build-log-diagnosis" --file build.log:/tmp/build.log 2>/dev/null | head -1)
+        echo "GIST_URL=$GIST_URL"
+        echo "GIST_URL=$GIST_URL" >> $GITHUB_ENV
+        echo "gist url: $GIST_URL"
 
     - name: Compute next version
       id: version
