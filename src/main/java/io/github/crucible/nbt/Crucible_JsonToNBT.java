@@ -254,7 +254,13 @@ public class Crucible_JsonToNBT {
         } else if (currentChar == 'B') {
             return new NBTTagByteArray(ArrayUtils.toPrimitive((this.readArray((byte) 7, (byte) 1).toArray(new Byte[0]))));
         } else if (currentChar == 'L') {
-            return new NBTTagLongArray(ArrayUtils.toPrimitive(this.readArray((byte) 9, (byte) 4).toArray(new Long[0])));
+            // MC 1.7.10 has no NBTTagLongArray tag (long arrays were added in 1.13),
+            // so preserve the long values as an NBTTagList of NBTTagLong.
+            NBTTagList longList = new NBTTagList();
+            for (Long value : this.readArray((byte) 9, (byte) 4)) {
+                longList.appendTag(new NBTTagLong(value));
+            }
+            return longList;
         } else if (currentChar == 'I') {
             return new NBTTagIntArray(ArrayUtils.toPrimitive(this.readArray((byte) 8, (byte) 3).toArray(new Integer[0])));
         } else {

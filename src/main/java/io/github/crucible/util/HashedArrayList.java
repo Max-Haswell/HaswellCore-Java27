@@ -204,10 +204,10 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
 
     class HashedArrayListIterator<TileEntity> implements ListIterator<TileEntity> {
         ListIterator<TileEntity> aritr;
-        HashSet<TileEntity> teset;
+        Set<TileEntity> teset;
         private TileEntity lastRet = null;
 
-        public HashedArrayListIterator(ListIterator<TileEntity> aritr, HashSet<TileEntity> teset) {
+        public HashedArrayListIterator(ListIterator<TileEntity> aritr, Set<TileEntity> teset) {
             this.aritr = aritr;
             this.teset = teset;
         }
