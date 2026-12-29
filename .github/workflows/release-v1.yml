@@ -90,29 +90,38 @@ jobs:
         v="${{ steps.version.outputs.version }}"
         {
           echo "version=$v"
-          echo "--- build/distributions contents ---"
-          ls -la build/distributions/
-          echo "--- matching *-server.jar ---"
-          ls -la build/distributions/*-server.jar 2>&1
+          echo "--- build/distributions tree ---"
+          ls -laR build/distributions/ 2>&1 || true
+          echo "--- find *-server.jar ---"
+          find build/distributions -name '*-server.jar' 2>&1 || true
         } > rename_debug.log
         git config user.email "actions@github.com"
         git config user.name "Release Actions"
-        git checkout -q -b build-debug-log || true
-        git add -f rename_debug.log
-        git commit -q -m "Rename debug log (version=$v)" 2>/dev/null || true
+        git checkout -q -b build-debug-log 2>/dev/null || true
+        git add -f rename_debug.log 2>/dev/null || true
+        git commit -q -m "Rename debug log before (version=$v)" 2>/dev/null || true
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
-        for file in build/distributions/*-server.jar; do
-          mv "$file" "build/distributions/HaswellCore.Java27-v${v}.jar"
-        done
+        # Locate the server jar whether Gradle wrote it flat or nested (the version
+        # string carries the branch name, which contains '/' and can nest the file).
+        server_jar=$(find build/distributions -name '*-server.jar' -print -quit 2>/dev/null)
+        if [ -z "$server_jar" ]; then
+          echo "ERROR: no *-server.jar found under build/distributions" | tee -a rename_debug.log
+          git add -f rename_debug.log 2>/dev/null || true
+          git commit -q -m "Rename debug log error (version=$v)" 2>/dev/null || true
+          git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
+          exit 1
+        fi
+        mv "$server_jar" "build/distributions/HaswellCore.Java27-v${v}.jar"
         # Rename the libraries archive (produced by the packageLibraries task) to match the release naming.
-        for file in build/distributions/libraries.zip; do
-          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore.Java27-v${v}-libraries.zip"
-        done
+        lib_zip=$(find build/distributions -name 'libraries.zip' -print -quit 2>/dev/null)
+        if [ -n "$lib_zip" ]; then
+          mv "$lib_zip" "build/distributions/HaswellCore.Java27-v${v}-libraries.zip"
+        fi
         {
           echo "--- after rename ---"
-          ls -la build/distributions/
+          ls -la build/distributions/ 2>&1 || true
         } >> rename_debug.log
-        git add -f rename_debug.log
+        git add -f rename_debug.log 2>/dev/null || true
         git commit -q -m "Rename debug log after (version=$v)" 2>/dev/null || true
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
         ls -la build/distributions/
