@@ -116,6 +116,7 @@ jobs:
           ["c0de6d4"]="Дополнить маппинг русских описаний изменений легаси коммитами из v2"
           ["0a39581"]="Добавить точные русские описания для всех 52 коммитов в маппинг описаний изменений релиза"
           ["58606b7"]="Добавить запись в RUS-маппинг для коммита добавления 52 описаний (self-entry)"
+          ["79c8646"]="Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)"
         )
         {
           echo "## Внесённые изменения"
@@ -126,7 +127,8 @@ jobs:
           any=0
           for c in $(git log --format=%H ${prev}..HEAD); do
             short=$(git log -1 --format=%h $c)
-            desc="${RUS[$short]:-Изменения в релизе}"
+            subj=$(git log -1 --format=%s $c)
+            desc="${RUS[$short]:-$subj}"
             desc="${desc//|/\\|}"
             echo "| ${idx} | ${desc} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/${c}) |"
             idx=$((idx+1))
@@ -134,7 +136,8 @@ jobs:
           done
           if [ "$any" -eq 0 ]; then
             short=$(git log -1 --format=%h HEAD)
-            echo "| 1 | Изменения в релизе | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
+            subj=$(git log -1 --format=%s HEAD)
+            echo "| 1 | ${subj} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
           fi
           echo ""
           echo "## Установка"
