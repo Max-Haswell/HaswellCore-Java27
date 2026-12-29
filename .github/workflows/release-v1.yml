@@ -32,7 +32,16 @@ jobs:
       run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
 
     - name: Build Crucible distribution packages
-      run: ./gradlew buildPackages
+      run: |
+        set -o pipefail
+        ./gradlew buildPackages 2>&1 | tee /tmp/build.log
+
+    - name: Upload build log on failure
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-log
+        path: /tmp/build.log
 
     - name: Compute next version
       id: version
