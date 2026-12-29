@@ -221,14 +221,6 @@ public class CrucibleConfigs extends YamlConfig {
     @Comment("Prevents grass tick from loading Chunks!")
     public boolean crucible_noGrassChunkLoading = true;
 
-    @Comment("Experimental: expose a newer Guava (17) API surface to plugins. Lets plugins like ShopGui+ that require a higher Guava version run. Off by default for compatibility.")
-    public boolean crucible_experimental_guava17 = false;
-
-    @Comments({"Experimental: generate chunks on a worker thread instead of the main server thread.",
-            "Can reduce lag from chunk generation on large maps, but mods that assume synchronous",
-            "chunk access may break. Off by default; enable and test your modpack first."})
-    public boolean crucible_experimental_chunkAsyncGen = false;
-
     @Comments({
             "Command names Crucible must not allow to be registered.",
             "Accepted forms Examples:",
