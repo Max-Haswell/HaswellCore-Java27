@@ -52,12 +52,13 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         set +e
-        echo "=== errors.log size: $(wc -c < /tmp/errors.log 2>/dev/null || echo 0) ==="
-        echo "=== errors.log content ==="
-        cat /tmp/errors.log 2>/dev/null || true
-        echo ""
-        { echo "## Build errors (run ${{ github.run_id }})"; echo '```'; cat /tmp/errors.log 2>/dev/null; echo '```'; } > /tmp/issue_body.md
-        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md 2>&1 || echo "gh issue create FAILED (non-fatal)"
+        head -c 30000 /tmp/errors.log > /tmp/errors_capped.log 2>/dev/null
+        printf '## Build errors (run %s)\n```\n' "${{ github.run_id }}" > /tmp/issue_body.md
+        cat /tmp/errors_capped.log >> /tmp/issue_body.md
+        printf '```\n' >> /tmp/issue_body.md
+        echo "=== errors.log size: $(wc -c < /tmp/errors.log) bytes; body: $(wc -c < /tmp/issue_body.md) bytes ==="
+        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md
+        echo "gh issue create exit: $?"
 
     - name: Compute next version
       id: version
