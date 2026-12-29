@@ -87,29 +87,30 @@ jobs:
         prerelease: false
         allow_updates: true
         body: |
-          # HaswellCore Java 27 — v1
+          ## HaswellCore Java 27 — v1
 
-          Первый релиз проекта HaswellCore Java 27 (форк Crucible).
+          Первый релиз проекта **HaswellCore Java 27** — форк [Crucible](https://github.com/CrucibleMC/Crucible),
+          серверная реализация CraftBukkit и Forge для Minecraft 1.7.10.
 
-          ## Содержимое
-          - **HaswellCore-Java27-1.0.0-v1-server.jar** — серверный jar
-          - **HaswellCore-Java27-1.0.0-v1-libraries.zip** — архив со всеми библиотеками, необходимыми для работы сервера (для автономной установки без скачивания библиотек в运行时)
-          - **java9args.txt** — аргументы запуска для Java 9+
+          ### Changes
+          * Fixed HTTP status check in `LibraryManager` (error responses were written as library jars)
+          * Fixed sign-unwrap of negative coordinates in `BlockCoords.getX/getY/getZ`
+          * Fixed infinite recursion in `HashedArrayList.listIterator()`
+          * Fixed NPE in `HashedArrayListIterator` (lookup set was never assigned)
+          * Fixed `HashedArrayList.set()` removing the new element instead of the old one
+          * Fixed `BeaconEffectEvent.setCancelled()` always cancelling (parameter was ignored)
+          * Fixed long-array NBT parsing in `Crucible_JsonToNBT`
+          * Fixed duplicated condition in `ConfigMapper`
 
-          Сборка релиза с исправлением всех найденных ошибок кода:
-            - HTTP-проверка статуса в LibraryManager
-            - Знаковое раскручивание координат в BlockCoords
-            - Рекурсия в listIterator() в HashedArrayList
-            - НPE итератора HashedArrayList
-            - set(int, TileEntity) в HashedArrayList
-            - канцелярская отмена события в BeaconEffectEvent
-            - парсинг long-массивов NBT в Crucible_JsonToNBT
-            - дублирующееся условие в ConfigMapper
+          ### Assets
+          * **HaswellCore-Java27-1.0.0-v1-server.jar** — серверный jar
+          * **HaswellCore-Java27-1.0.0-v1-libraries.zip** — архив со всеми библиотеками сервера (для автономной установки)
+          * **java9args.txt** — аргументы запуска для Java 9+
 
-          ## Build info
-          - Commit: ${{ github.sha }}
-          - Dev build number: dev-${{ steps.commit_count.outputs.count }}
-          - SHA: ${{ steps.short_sha.outputs.sha }}
+          ### Build info
+          * Commit: `${{ github.sha }}`
+          * Dev build number: dev-${{ steps.commit_count.outputs.count }}
+          * SHA: `${{ steps.short_sha.outputs.sha }}`
         files: |
           build/distributions/*
           java9args.txt
