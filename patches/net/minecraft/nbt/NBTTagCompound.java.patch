@@ -132,4 +132,29 @@
 +        }
 +        return sb.append('"').toString();
 +    }
++
++    // HaswellCore start - equals()/hashCode() performance (#599): short-circuit equals on hashCode
++    @Override
++    public boolean equals(Object p_equals_1_)
++    {
++        if (this == p_equals_1_)
++        {
++            return true;
++        }
++        if (!(p_equals_1_ instanceof NBTTagCompound))
++        {
++            return false;
++        }
++        NBTTagCompound other = (NBTTagCompound) p_equals_1_;
++        if (this.hashCode() != other.hashCode())
++        {
++            return false;
++        }
++        if (this.tagMap == null || other.tagMap == null)
++        {
++            return this.tagMap == other.tagMap;
++        }
++        return this.tagMap.equals(other.tagMap);
++    }
++    // HaswellCore end
  }

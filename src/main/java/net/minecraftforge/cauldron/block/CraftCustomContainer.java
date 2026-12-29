@@ -2,13 +2,14 @@ package net.minecraftforge.cauldron.block;
 
 import net.minecraft.inventory.IInventory;
 import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
 import org.bukkit.craftbukkit.v1_7_R4.CraftWorld;
 import org.bukkit.craftbukkit.v1_7_R4.block.CraftBlockState;
 import org.bukkit.craftbukkit.v1_7_R4.inventory.CraftInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
-public class CraftCustomContainer extends CraftBlockState implements InventoryHolder {
+public class CraftCustomContainer extends CraftBlockState implements InventoryHolder, Chest {
     private final CraftWorld world;
     private final net.minecraft.inventory.IInventory container;
 
@@ -16,6 +17,11 @@ public class CraftCustomContainer extends CraftBlockState implements InventoryHo
         super(block);
         world = (CraftWorld) block.getWorld();
         container = (IInventory) world.getTileEntityAt(getX(), getY(), getZ());
+    }
+
+    @Override
+    public Inventory getBlockInventory() {
+        return new CraftInventory(container);
     }
 
     @Override

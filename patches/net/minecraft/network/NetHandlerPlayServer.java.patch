@@ -158,6 +158,12 @@
 +    // Store the last block right clicked and what type it was
 +    private Item lastMaterial;
 +
++    // HaswellCore - block-placement dedup state (#263)
++    private int lastFace = -1;
++    private int lastX = Integer.MIN_VALUE;
++    private int lastY = Integer.MIN_VALUE;
++    private int lastZ = Integer.MIN_VALUE;
++
 +    // Cauldron - rename getPlayer -> getPlayerB() to disambiguate with FML's getPlayer() method of the same name (below)
 +    // Plugins calling this method will be remapped appropriately, but CraftBukkit code should be updated
 +    public CraftPlayer getPlayerB()
@@ -488,6 +494,20 @@
 +        }
 +        else
 +        {
++            // HaswellCore start - also dedupe repeated block-placement packets (empty-hand RMB on block fires PlayerInteractEvent twice) (#263)
++            if (this.lastPacket != null && p_147346_1_.timestamp - this.lastPacket < 100
++                    && p_147346_1_.func_149568_f() == this.lastFace
++                    && p_147346_1_.func_149569_i() == this.lastX
++                    && p_147346_1_.func_149571_d() == this.lastY
++                    && p_147346_1_.func_149573_h() == this.lastZ)
++            {
++                this.lastPacket = null;
++                return;
++            }
++            this.lastFace = p_147346_1_.func_149568_f();
++            this.lastX = p_147346_1_.func_149569_i();
++            this.lastY = p_147346_1_.func_149571_d();
++            this.lastZ = p_147346_1_.func_149573_h();
 +            this.lastMaterial = p_147346_1_.func_149574_g() == null ? null : p_147346_1_.func_149574_g().getItem();
 +            this.lastPacket = p_147346_1_.timestamp;
 +        }

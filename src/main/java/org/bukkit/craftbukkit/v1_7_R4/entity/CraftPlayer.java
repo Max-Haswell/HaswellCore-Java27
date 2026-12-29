@@ -82,8 +82,19 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         @Override
         public void respawn() {
             if (getHealth() <= 0 && isOnline()) {
-                server.getServer().getConfigurationManager().respawnPlayer(getHandle(), 0);
+                final EntityPlayerMP handle = getHandle();
+                if (handle.playerNetServerHandler != null) {
+                    server.getServer().getConfigurationManager().respawnPlayer(handle, 0);
+                }
             }
+        }
+
+        @Override
+        public void playEffect(Location loc, Effect effect, int data) {
+            if (getHandle().playerNetServerHandler == null) return;
+            int packetData = effect.getId();
+            S28PacketEffect packet = new S28PacketEffect(packetData, loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), data, false);
+            getHandle().playerNetServerHandler.sendPacket(packet);
         }
 
         @Override
