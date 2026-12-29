@@ -5,7 +5,7 @@
  
  import java.io.File;
 +
-+import io.github.crucible.CrucibleConfigs;
++import io.github.haswellcore.HaswellCoreConfigs;
 +import net.minecraft.util.ChatComponentText;
 +import net.minecraft.item.Item;
  import java.util.ArrayList;
@@ -44,7 +44,7 @@
  import net.minecraftforge.event.world.WorldEvent;
 +import org.bukkit.craftbukkit.v1_7_R4.event.CraftEventFactory;
  
-+//TODO: Crucible-There are a few hidden and weird cauldron/thermos protections, let's add a config file for those protections!
++//TODO: HaswellCore-There are a few hidden and weird cauldron/thermos protections, let's add a config file for those protections!
  public class ForgeEventFactory
  {
  
@@ -56,7 +56,7 @@
 +        {
 +                //return MinecraftServer.getServer().cauldronConfig.protectSP.getValue() && ep.worldObj.worldInfo.getWorldName().toLowerCase().contains("spawn");
 +            String playerWorld = ep.worldObj.worldInfo.getWorldName();
-+            for (String world : CrucibleConfigs.configs.crucible_protectedWorld) {
++            for (String world : HaswellCoreConfigs.configs.haswellcore_protectedWorld) {
 +                if (world.equalsIgnoreCase(playerWorld))
 +                    return true;
 +            }
@@ -123,7 +123,7 @@
 +        }
 +        
 +        public static boolean isItemIdAllowed(int itemId) {
-+                return CrucibleConfigs.configs.crucible_protectedWorldWhitelistInvert ^ CrucibleConfigs.configs.crucible_protectedWorldWhitelist.contains(itemId);
++                return HaswellCoreConfigs.configs.haswellcore_protectedWorldWhitelistInvert ^ HaswellCoreConfigs.configs.haswellcore_protectedWorldWhitelist.contains(itemId);
 +        }
 +
 +        public static boolean nonVanilla(EntityPlayer ep)
@@ -188,7 +188,7 @@
 +                PlayerInteractEvent event = new PlayerInteractEvent(player, action, x, y, z, face, null);
 +                
 +                //if(eve != null && !(player == null || isOp(player) || isCoFHFakePlayer(player,x,y,z,face)))
-+                 if(eve != null && !(player == null || isCoFHFakePlayer(player,x,y,z,face))) //Crucible fix op skip.
++                 if(eve != null && !(player == null || isCoFHFakePlayer(player,x,y,z,face))) //HaswellCore fix op skip.
 +                {
 +                	event.cb = eve;
 +                	if(eve.isCancelled())
@@ -214,8 +214,8 @@
 -        PlayerInteractEvent event = new PlayerInteractEvent(player, action, x, y, z, face, world);
 -        MinecraftForge.EVENT_BUS.post(event);
 -        return event;
-+    	//if(player == null || isOp(player) || isCoFHFakePlayer(player,x,y,z,face)) //Crucible fix op skip
-+        if(player == null || isCoFHFakePlayer(player,x,y,z,face)) //Crucible fix op skip
++    	//if(player == null || isOp(player) || isCoFHFakePlayer(player,x,y,z,face)) //HaswellCore fix op skip
++        if(player == null || isCoFHFakePlayer(player,x,y,z,face)) //HaswellCore fix op skip
 +    	{
 +        	if(CauldronCommand.debug)
 +        	{
@@ -262,7 +262,7 @@
 +                PlayerInteractEvent event = new PlayerInteractEvent(player, action, x, y, z, face, world);
 +                
 +                //if(eve != null && !(player == null || isOp(player) || isCoFHFakePlayer(player,x,y,z,face)))
-+                if(eve != null && !(player == null || isCoFHFakePlayer(player,x,y,z,face))) //Crucible fix op skip
++                if(eve != null && !(player == null || isCoFHFakePlayer(player,x,y,z,face))) //HaswellCore fix op skip
 +                {
 +                	if(CauldronCommand.debug)
 +                	{

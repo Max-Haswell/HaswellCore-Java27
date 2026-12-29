@@ -3,7 +3,7 @@
 @@ -1,5 +1,7 @@
  package cpw.mods.fml.relauncher;
  
-+import io.github.crucible.bootstrap.CrucibleServerMainHook;
++import io.github.haswellcore.bootstrap.HaswellCoreServerMainHook;
 +
  import java.lang.reflect.Method;
  
@@ -15,7 +15,7 @@
 -    public static void main(String[] args)
 +    public static void main(String[] args) throws Exception
      {
-+        CrucibleServerMainHook.relaunchMain(args);
++        HaswellCoreServerMainHook.relaunchMain(args);
          new ServerLaunchWrapper().run(args);
      }
  

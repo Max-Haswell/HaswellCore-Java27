@@ -23,8 +23,8 @@
 +import java.util.*;
  import java.util.concurrent.Callable;
 +
-+import io.github.crucible.bootstrap.CrucibleServerMainHook;
-+import io.github.crucible.util.CrucibleTracingLoggerOutputStream;
++import io.github.haswellcore.bootstrap.HaswellCoreServerMainHook;
++import io.github.haswellcore.util.HaswellCoreTracingLoggerOutputStream;
  import net.minecraft.command.ICommandSender;
  import net.minecraft.command.ServerCommand;
  import net.minecraft.crash.CrashReport;

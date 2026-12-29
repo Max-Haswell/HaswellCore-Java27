@@ -22,7 +22,7 @@
  import cpw.mods.fml.common.gameevent.TickEvent.Phase;
  import cpw.mods.fml.relauncher.Side;
  import cpw.mods.fml.server.FMLServerHandler;
-+import io.github.crucible.CrucibleConfigs;
++import io.github.haswellcore.HaswellCoreConfigs;
  
  
  /**
@@ -30,13 +30,13 @@
  
      public void handleWorldDataSave(SaveHandler handler, WorldInfo worldInfo, NBTTagCompound tagCompound)
      {
-+        // Crucible start - handleWorldDataLoad ignores this data outside the main world, and building it is most of the cost of saving a dimension
++        // HaswellCore start - handleWorldDataLoad ignores this data outside the main world, and building it is most of the cost of saving a dimension
 +        WorldServer mainWorld = DimensionManager.getWorld(0);
-+        if (CrucibleConfigs.configs.crucible_optimization_skipExtraDimensionLevelDatRegistryData && worldInfo.getDimension() != 0 && mainWorld != null && mainWorld.getSaveHandler() != handler) // a main world saved with another dimension id must keep its id map
++        if (HaswellCoreConfigs.configs.haswellcore_optimization_skipExtraDimensionLevelDatRegistryData && worldInfo.getDimension() != 0 && mainWorld != null && mainWorld.getSaveHandler() != handler) // a main world saved with another dimension id must keep its id map
 +        {
 +            return;
 +        }
-+        // Crucible end
++        // HaswellCore end
          for (ModContainer mc : Loader.instance().getModList())
          {
              if (mc instanceof InjectedModContainer)

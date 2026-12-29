@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   build:
@@ -33,32 +32,7 @@ jobs:
       run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
 
     - name: Build Crucible distribution packages
-      run: |
-        # Capture full log and exit code without aborting before the error extraction.
-        set -o pipefail
-        set +e
-        ./gradlew buildPackages --stacktrace 2>&1 | tee /tmp/build.log
-        rc=${PIPESTATUS[0]}
-        set -e
-        # Extract a concise error set regardless of outcome
-        grep -iE "error:|BUILD FAILED|What went wrong|Caused by|does not exist|Could not|symbol|\.java:|FAILURE" /tmp/build.log > /tmp/errors.log 2>/dev/null || true
-        echo "gradle exit code: $rc"
-        # Re-raise the failure so the step still reports failure
-        if [ "$rc" -ne 0 ]; then exit "$rc"; fi
-
-    - name: Upload build errors to issue on failure
-      if: failure()
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        set +e
-        head -c 30000 /tmp/errors.log > /tmp/errors_capped.log 2>/dev/null
-        printf '## Build errors (run %s)\n```\n' "${{ github.run_id }}" > /tmp/issue_body.md
-        cat /tmp/errors_capped.log >> /tmp/issue_body.md
-        printf '```\n' >> /tmp/issue_body.md
-        echo "=== errors.log size: $(wc -c < /tmp/errors.log) bytes; body: $(wc -c < /tmp/issue_body.md) bytes ==="
-        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md
-        echo "gh issue create exit: $?"
+      run: ./gradlew buildPackages
 
     - name: Compute next version
       id: version

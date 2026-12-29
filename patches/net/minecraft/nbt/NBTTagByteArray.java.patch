@@ -7,7 +7,7 @@
 +
 +
 +    @Override
-+    public String crucible_toString()
++    public String haswellcore_toString()
 +    {
 +        StringBuilder sb = new StringBuilder("[B;");
 +

@@ -23,9 +23,9 @@
  import java.util.jar.Attributes;
  import java.util.jar.JarFile;
  
-+import io.github.crucible.CrucibleModContainer;
-+import io.github.crucible.bootstrap.CrucibleCoremodHook;
-+import io.github.crucible.bootstrap.CrucibleServerMainHook;
++import io.github.haswellcore.HaswellCoreModContainer;
++import io.github.haswellcore.bootstrap.HaswellCoreCoremodHook;
++import io.github.haswellcore.bootstrap.HaswellCoreServerMainHook;
  import net.minecraft.launchwrapper.ITweaker;
  import net.minecraft.launchwrapper.Launch;
  import net.minecraft.launchwrapper.LaunchClassLoader;
@@ -85,9 +85,9 @@
          }
  
          FMLRelaunchLog.fine("All fundamental core mods are successfully located");
-+        // Crucible start - too lazy for creating a coremod
-+        CrucibleCoremodHook.coremodHandleLaunch(mcDir, classLoader, tweaker);
-+        // Crucible end
++        // HaswellCore start - too lazy for creating a coremod
++        HaswellCoreCoremodHook.coremodHandleLaunch(mcDir, classLoader, tweaker);
++        // HaswellCore end
          // Now that we have the root plugins loaded - lets see what else might
          // be around
          String commandLineCoremods = System.getProperty("fml.coreMods.load", "");
