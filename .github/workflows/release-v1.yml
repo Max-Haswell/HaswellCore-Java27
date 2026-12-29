@@ -88,23 +88,23 @@ jobs:
         allow_updates: true
         body: |
           ## Внесённые изменения
-          ${{ steps.short_sha.outputs.sha }} Исправлена проверка HTTP-статуса в LibraryManager — ошибки HTTP больше не записываются как библиотеки
-          ${{ steps.short_sha.outputs.sha }} Исправлено знаковое раскручивание координат в BlockCoords (getX/getY/getZ)
-          ${{ steps.short_sha.outputs.sha }} Исправлена бесконечная рекурсия в HashedArrayList.listIterator()
-          ${{ steps.short_sha.outputs.sha }} Исправлен NPE в HashedArrayListIterator (множество для поиска не задавалось)
-          ${{ steps.short_sha.outputs.sha }} Исправлен HashedArrayList.set() — удалялся новый, а не старый элемент
-          ${{ steps.short_sha.outputs.sha }} Исправлено игнорирование параметра в BeaconEffectEvent.setCancelled()
-          ${{ steps.short_sha.outputs.sha }} Исправлен парсинг long-массивов NBT в Crucible_JsonToNBT
-          ${{ steps.short_sha.outputs.sha }} Исправлено дублирующееся условие в ConfigMapper
+
+          | # | Описание изменений | Коммит |
+          |---|--------------------|--------|
+          | 1 | LibraryManager: проверка HTTP-статуса теперь отдаёт приоритет ошибочным кодам — ошибки HTTP больше не записываются как файлы библиотек | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
+          | 2 | BlockCoords: знаковое раскручивание отрицательных координат через `>>>` и маску — getX/getY/getZ теперь корректно работают с отрицательными значениями | [cc74b6c](https://github.com/Max-Haswell/HaswellCore-Java27/commit/cc74b6cfc592fa7d6843549cb17081b0e242da0d) |
+          | 3 | HashedArrayList.listIterator(): исправлена бесконечная рекурсия — теперь используется super.listIterator() | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
+          | 4 | HashedArrayListIterator: исправлен NPE — множество для поиска теперь присваивается в конструкторе; конструктор расширен до Set<TileEntity> | [19a8e40](https://github.com/Max-Haswell/HaswellCore-Java27/commit/19a8e4086ce868b13419edb1da16d8b356545c48) |
+          | 5 | HashedArrayList.set(int, TileEntity): теперь удаляет старый элемент перед добавлением нового, вместо удаления нового | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
+          | 6 | BeaconEffectEvent.setCancelled(): исправлено игнорирование параметра — this.cancelled теперь присваивает переданное значение | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
+          | 7 | Crucible_JsonToNBT: парсинг long-массивов NBT через NBTTagList из NBTTagLong — вместо NBTTagLongArray, absent в MC 1.7.10 | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
+          | 8 | ConfigMapper: исправлено дублирующееся условие equals(YamlConfig.class) → equals(Object.class) | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
 
           ## Установка
-          1. Скачайте `HaswellCore-Java27-1.0.0-v1-server.jar` (раздел Assets ниже).
-          2. Поместите jar в рабочую папку сервера и запустите с Java 27: `java -jar HaswellCore-Java27-1.0.0-v1-server.jar nogui`.
-          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной работы без интернета разархивируйте `HaswellCore-Java27-1.0.0-v1-libraries.zip` в корень сервера.
 
-          ## Build info
-          Commit: `${{ github.sha }}`
-          Dev build number: dev-${{ steps.commit_count.outputs.count }}
+          1. Скачайте `HaswellCore-Java27-1.0.0-v1-server.jar` (раздел Assets ниже).
+          2. Поместите jar в рабочую папку сервера и запустите: `java -jar HaswellCore-Java27-1.0.0-v1-server.jar nogui`.
+          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте `HaswellCore-Java27-1.0.0-v1-libraries.zip` в корень сервера.
         files: |
           build/distributions/*
           java9args.txt
