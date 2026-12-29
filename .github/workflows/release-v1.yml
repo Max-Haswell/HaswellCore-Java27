@@ -35,12 +35,15 @@ jobs:
     - name: Build Crucible distribution packages
       run: |
         set -o pipefail
-        ./gradlew buildPackages 2>&1 | tee /tmp/build.log
+        ./gradlew buildPackages --stacktrace 2>&1 | tee /tmp/build.log
+        # Preserve the gradle exit code for pipefail while extracting a concise error set
+        grep -iE "error:|BUILD FAILED|What went wrong|Caused by|does not exist|Could not|symbol|\.java:" /tmp/build.log > /tmp/errors.log 2>/dev/null || true
 
-    - name: Upload build log to issue on failure
+    - name: Upload build errors to issue on failure
       if: failure()
       run: |
-        gh issue create --title "Build log diagnosis ${{ github.run_id }}" --body-file /tmp/build.log
+        { echo "## Build errors (run ${{ github.run_id }})"; echo '```'; cat /tmp/errors.log; echo '```'; } > /tmp/issue_body.md
+        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md
 
     - name: Compute next version
       id: version
