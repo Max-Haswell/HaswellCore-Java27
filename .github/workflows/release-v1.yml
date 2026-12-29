@@ -34,10 +34,17 @@ jobs:
 
     - name: Build Crucible distribution packages
       run: |
+        # Capture full log and exit code without aborting before the error extraction.
         set -o pipefail
+        set +e
         ./gradlew buildPackages --stacktrace 2>&1 | tee /tmp/build.log
-        # Preserve the gradle exit code for pipefail while extracting a concise error set
-        grep -iE "error:|BUILD FAILED|What went wrong|Caused by|does not exist|Could not|symbol|\.java:" /tmp/build.log > /tmp/errors.log 2>/dev/null || true
+        rc=${PIPESTATUS[0]}
+        set -e
+        # Extract a concise error set regardless of outcome
+        grep -iE "error:|BUILD FAILED|What went wrong|Caused by|does not exist|Could not|symbol|\.java:|FAILURE" /tmp/build.log > /tmp/errors.log 2>/dev/null || true
+        echo "gradle exit code: $rc"
+        # Re-raise the failure so the step still reports failure
+        if [ "$rc" -ne 0 ]; then exit "$rc"; fi
 
     - name: Upload build errors to issue on failure
       if: failure()
