@@ -85,6 +85,7 @@ jobs:
         tag_name: v1
         name: HaswellCore Java 27 v1
         prerelease: false
+        allow_updates: true
         body: |
           # HaswellCore Java 27 — v1
 
