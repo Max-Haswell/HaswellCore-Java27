@@ -1,0 +1,79 @@
+name: Release v1 build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - name: Set up JDK 8
+      uses: actions/setup-java@v5
+      with:
+        java-version: '8'
+        distribution: 'temurin'
+
+    - name: Show Gradle version
+      run: ./gradlew --version
+
+    - name: Setup Crucible
+      run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
+
+    - name: Build Crucible distribution packages
+      run: ./gradlew buildPackages
+
+    - name: Get commit count
+      id: commit_count
+      run: |
+        echo "count=$(git rev-list --count HEAD)" >> $GITHUB_OUTPUT
+
+    - name: Get short SHA
+      id: short_sha
+      run: |
+        echo "sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+
+    - name: Rename JAR with release version
+      run: |
+        for file in build/distributions/*-server.jar; do
+          mv "$file" "build/distributions/HaswellCore-Java27-1.0.0-v1-server.jar"
+        done
+        ls -la build/distributions/
+
+    - name: Create GitHub release v1
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: v1
+        name: HaswellCore Java 27 v1
+        prerelease: false
+        body: |
+          # HaswellCore Java 27 — v1
+
+          Первый релиз проекта HaswellCore Java 27 (форк Crucible).
+
+          ## Содержимое
+          - Сборка релиза с исправлением всех найденных ошибок кода:
+            - HTTP-проверка статуса в LibraryManager
+            - Знаковое раскручивание координат в BlockCoords
+            - Рекурсия в listIterator() в HashedArrayList
+            - НPE итератора HashedArrayList
+            - set(int, TileEntity) в HashedArrayList
+            - канцелярская отмена события в BeaconEffectEvent
+            - парсинг long-массивов NBT в Crucible_JsonToNBT
+            - дублирующееся условие в ConfigMapper
+
+          ## Build info
+          - Commit: ${{ github.sha }}
+          - Dev build number: dev-${{ steps.commit_count.outputs.count }}
+          - SHA: ${{ steps.short_sha.outputs.sha }}
+        files: |
+          build/distributions/*
+          java9args.txt
