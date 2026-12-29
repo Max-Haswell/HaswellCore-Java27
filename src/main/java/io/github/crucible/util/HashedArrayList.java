@@ -95,7 +95,7 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
 
     @Override
     public ListIterator listIterator() {
-        return this.listIterator();
+        return new HashedArrayListIterator(super.listIterator(), this.hashed);
     }
 
     @Override
@@ -148,7 +148,8 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
         TileEntity te = super.set(arg0, arg1);
 
         if (te != null)
-            this.hashed.remove(arg1);
+            this.hashed.remove(te);
+        this.hashed.add(arg1);
 
         return te;
     }
@@ -208,6 +209,7 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
 
         public HashedArrayListIterator(ListIterator<TileEntity> aritr, HashSet<TileEntity> teset) {
             this.aritr = aritr;
+            this.teset = teset;
         }
 
         @Override

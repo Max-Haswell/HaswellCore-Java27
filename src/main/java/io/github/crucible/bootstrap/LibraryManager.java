@@ -166,7 +166,7 @@ public class LibraryManager {
                         connection.setReadTimeout(10000);
                         connection.setRequestMethod("GET");
                         connection.connect();
-                        if (connection.getResponseCode() >= 200 || connection.getResponseCode() <= 399) {
+                        if (connection.getResponseCode() >= 200 && connection.getResponseCode() <= 399) {
                             try (DigestInputStream in = new DigestInputStream(countableInputStream =
                                     new CountableInputStream(connection.getInputStream(), connection.getContentLength()), digest)) {
                                 Files.createDirectories(jarFile.getParent());

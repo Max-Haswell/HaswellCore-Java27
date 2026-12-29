@@ -254,9 +254,9 @@ public class Crucible_JsonToNBT {
         } else if (currentChar == 'B') {
             return new NBTTagByteArray(ArrayUtils.toPrimitive((this.readArray((byte) 7, (byte) 1).toArray(new Byte[0]))));
         } else if (currentChar == 'L') {
-            return new NBTTagIntArray(ArrayUtils.toPrimitive(this.readArray((byte) 11, (byte) 3).toArray(new Integer[0])));
+            return new NBTTagLongArray(ArrayUtils.toPrimitive(this.readArray((byte) 9, (byte) 4).toArray(new Long[0])));
         } else if (currentChar == 'I') {
-            return new NBTTagIntArray(ArrayUtils.toPrimitive(this.readArray((byte) 11, (byte) 3).toArray(new Integer[0])));
+            return new NBTTagIntArray(ArrayUtils.toPrimitive(this.readArray((byte) 8, (byte) 3).toArray(new Integer[0])));
         } else {
             throw this.exception("Invalid array type '" + currentChar + "' found");
         }

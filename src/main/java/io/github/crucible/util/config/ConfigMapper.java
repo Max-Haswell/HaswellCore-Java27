@@ -65,10 +65,10 @@ public class ConfigMapper extends BaseConfigMapper {
 		return (Map<String, Object>) mapConverter.toConfig(HashMap.class, returnMap, null);
 	}
 
-	public void loadFromMap(Map section, Class clazz) throws Exception {
-		if (!clazz.getSuperclass().equals(YamlConfig.class) && !clazz.getSuperclass().equals(YamlConfig.class)) {
-			loadFromMap(section, clazz.getSuperclass());
-		}
+    public void loadFromMap(Map section, Class clazz) throws Exception {
+        if (!clazz.getSuperclass().equals(YamlConfig.class) && !clazz.getSuperclass().equals(Object.class)) {
+            loadFromMap(section, clazz.getSuperclass());
+        }
 
 		for (Field field : clazz.getDeclaredFields()) {
 			if (doSkip(field)) {
