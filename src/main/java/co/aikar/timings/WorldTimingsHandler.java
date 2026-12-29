@@ -76,9 +76,9 @@ public class WorldTimingsHandler {
     public final Timing chunkUnloadPOISerialization;
     public final Timing chunkUnloadDataSave;
 
-    //Crucible Start
+    //HaswellCore Start
     public final Timing worldIOFlush;
-    //Crucible End
+    //HaswellCore End
 
     public WorldTimingsHandler(World server) {
         String name = server.worldInfo.getWorldName() +" - ";
@@ -152,9 +152,9 @@ public class WorldTimingsHandler {
         chunkUnloadPOISerialization = Timings.ofSafe(name + "Chunk unload - POI Data Serialization");
         chunkUnloadDataSave = Timings.ofSafe(name + "Chunk unload - Data Serialization");
 
-        //Crucible start
+        //HaswellCore start
         worldIOFlush = Timings.ofSafe(name + "World save - IO Flush");
-        //Crucible end
+        //HaswellCore end
     }
 
     public static Timing getTickList(WorldServer worldserver, String timingsType) {

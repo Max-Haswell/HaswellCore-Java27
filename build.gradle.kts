@@ -77,11 +77,11 @@ extensions.configure<ExtraPropertiesExtension>("ext") {
 
 group = "io.github.cruciblemc"
 
-val crucibleVersion = "5.4" // TODO: Not hardcode
+val haswellCoreVersion = "5.4" // TODO: Not hardcode
 version = if (gitInfo("branch") != "master") {
     "${extra["mcVersion"]}-${gitInfo("branch")}-${gitInfo("hash")}"
 } else {
-    "${extra["mcVersion"]}-$crucibleVersion"
+    "${extra["mcVersion"]}-$haswellCoreVersion"
 }
 
 val libraries by configurations.creating {
@@ -171,7 +171,7 @@ tasks.named<Jar>("jar").configure {
                 "Thermos-Channel" to project.name,
                 "Thermos-Version" to project.version,
                 "Thermos-Legacy" to true,
-                "Implementation-Vendor" to "CrucibleMC Team",
+                "Implementation-Vendor" to "HaswellCore Team",
                 "Implementation-Title" to project.name,
                 "Implementation-Version" to project.version,
                 "Specification-Vendor" to "Bukkit Team",
@@ -181,8 +181,8 @@ tasks.named<Jar>("jar").configure {
                 "TweakClass" to "cpw.mods.fml.common.launcher.FMLTweaker",
                 "Main-Class" to "cpw.mods.fml.relauncher.ServerLaunchWrapper",
                 "Class-Path" to generateClasspath(),
-                "Crucible-Libs" to generateMavenLibs(),
-                "Crucible-Deferred-Libs" to generateDeferredLibs()
+                "HaswellCore-Libs" to generateMavenLibs(),
+                "HaswellCore-Deferred-Libs" to generateDeferredLibs()
             )
         )
     }
@@ -199,7 +199,7 @@ tasks.named<DelayedJar>("packageServer").configure {
                     "Thermos-Channel" to project.name,
                     "Thermos-Version" to project.version,
                     "Thermos-Legacy" to true,
-                    "Implementation-Vendor" to "CrucibleMC Team",
+                    "Implementation-Vendor" to "HaswellCore Team",
                     "Implementation-Title" to project.name,
                     "Implementation-Version" to project.version,
                     "Specification-Vendor" to "Bukkit Team",
@@ -209,8 +209,8 @@ tasks.named<DelayedJar>("packageServer").configure {
                     "TweakClass" to "cpw.mods.fml.common.launcher.FMLTweaker",
                     "Main-Class" to "cpw.mods.fml.relauncher.ServerLaunchWrapper",
                     "Class-Path" to generateClasspath(),
-                    "Crucible-Libs" to generateMavenLibs(),
-                    "Crucible-Deferred-Libs" to generateDeferredLibs()
+                    "HaswellCore-Libs" to generateMavenLibs(),
+                    "HaswellCore-Deferred-Libs" to generateDeferredLibs()
                 )
             )
         }
@@ -238,7 +238,7 @@ tasks.register<Zip>("packageLibraries") {
     }
 
     group = "crucible"
-    description = "Package all necessary libraries to run Crucible, in case the server cannot download them at runtime"
+    description = "Package all necessary libraries to run HaswellCore, in case the server cannot download them at runtime"
 }
 
 publishing {

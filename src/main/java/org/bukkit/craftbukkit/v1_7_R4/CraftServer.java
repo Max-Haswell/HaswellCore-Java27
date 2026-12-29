@@ -9,8 +9,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.MapMaker;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.FMLLog;
-import io.github.crucible.CrucibleConfigs;
-import io.github.crucible.bootstrap.CrucibleMetadata;
+import io.github.haswellcore.HaswellCoreConfigs;
+import io.github.haswellcore.bootstrap.HaswellCoreMetadata;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
@@ -54,8 +54,6 @@ import org.bukkit.craftbukkit.v1_7_R4.metadata.WorldMetadataStore;
 import org.bukkit.craftbukkit.v1_7_R4.potion.CraftPotionBrewer;
 import org.bukkit.craftbukkit.v1_7_R4.scheduler.CraftScheduler;
 import org.bukkit.craftbukkit.v1_7_R4.scoreboard.CraftScoreboardManager;
-import org.bukkit.craftbukkit.v1_7_R4.updater.AutoUpdater;
-import org.bukkit.craftbukkit.v1_7_R4.updater.BukkitDLUpdaterService;
 import org.bukkit.craftbukkit.v1_7_R4.util.CraftIconCache;
 import org.bukkit.craftbukkit.v1_7_R4.util.CraftMagicNumbers;
 import org.bukkit.craftbukkit.v1_7_R4.util.DatFileFilter;
@@ -121,7 +119,6 @@ public final class CraftServer implements Server {
     private final Map<String, World> worlds = new LinkedHashMap<String, World>();
     private final Yaml yaml = new Yaml(new SafeConstructor());
     private final Map<UUID, OfflinePlayer> offlinePlayers = new MapMaker().weakValues().makeMap();
-    private final AutoUpdater updater;
     private final EntityMetadataStore entityMetadata = new EntityMetadataStore();
     private final PlayerMetadataStore playerMetadata = new PlayerMetadataStore();
     private final WorldMetadataStore worldMetadata = new WorldMetadataStore();
@@ -246,12 +243,7 @@ public final class CraftServer implements Server {
         chunkGCLoadThresh = configuration.getInt("chunk-gc.load-threshold");
         loadIcon();
 
-        updater = new AutoUpdater(new BukkitDLUpdaterService(configuration.getString("auto-updater.host")), getLogger(), configuration.getString("auto-updater.preferred-channel"));
-        updater.setEnabled(false); // Spigot
-        updater.setSuggestChannels(configuration.getBoolean("auto-updater.suggest-channels"));
-        updater.getOnBroken().addAll(configuration.getStringList("auto-updater.on-broken"));
-        updater.getOnUpdate().addAll(configuration.getStringList("auto-updater.on-update"));
-        updater.check(serverVersion);
+        // AutoUpdater removed: no runtime version check against dl.bukkit.org.
 
         // Spigot Start - Moved to old location of new DedicatedPlayerList in DedicatedServer
         // loadPlugins();
@@ -266,7 +258,7 @@ public final class CraftServer implements Server {
     static CraftIconCache loadServerIcon0(BufferedImage image) throws Exception {
         ByteBuf bytebuf = Unpooled.buffer();
 
-        if (!CrucibleConfigs.configs.crucible_unsafe) {
+        if (!HaswellCoreConfigs.configs.haswellcore_unsafe) {
             Validate.isTrue(image.getWidth() == 64, "Must be 64 pixels wide");
             Validate.isTrue(image.getHeight() == 64, "Must be 64 pixels high");
         }
@@ -1528,13 +1520,6 @@ public final class CraftServer implements Server {
     }
 
     public void onPlayerJoin(Player player) {
-        if ((updater.isEnabled()) && (updater.getCurrent() != null) && (player.hasPermission(Server.BROADCAST_CHANNEL_ADMINISTRATIVE))) {
-            if ((updater.getCurrent().isBroken()) && (updater.getOnBroken().contains(AutoUpdater.WARN_OPERATORS))) {
-                player.sendMessage(ChatColor.DARK_RED + "The version of CraftBukkit that this server is running is known to be broken. Please consider updating to the latest version at dl.bukkit.org.");
-            } else if ((updater.isUpdateAvailable()) && (updater.getOnUpdate().contains(AutoUpdater.WARN_OPERATORS))) {
-                player.sendMessage(ChatColor.DARK_PURPLE + "The version of CraftBukkit that this server is running is out of date. Please consider updating to the latest version at dl.bukkit.org.");
-            }
-        }
     }
 
     @Override
@@ -1741,7 +1726,7 @@ public final class CraftServer implements Server {
 
     @Override
     public BossBar createBossBar(String title, BarColor color, BarStyle style, BarFlag... flags) {
-        throw new UnsupportedOperationException(CrucibleMetadata.NECRO_TEMPUS_REQUIRED);
+        throw new UnsupportedOperationException(HaswellCoreMetadata.NECRO_TEMPUS_REQUIRED);
     }
 
     private final class BooleanWrapper {
