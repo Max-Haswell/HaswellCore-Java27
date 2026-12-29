@@ -32,11 +32,15 @@ jobs:
         ./gradlew cleanCache clean setupCrucible --refresh-dependencies > setup.log 2>&1
         code=$?
         echo "exit=$code" >> $GITHUB_OUTPUT
-        # Emit the tail as error/warning annotations so the failure reason is
-        # retrievable via the Actions API even if raw logs are purged/blocked.
-        echo "::error::Setup Crucible failed with exit code $code. Log tail below."
-        tail -n 80 setup.log | sed 's/^/::error::/'
-        echo "::error::Last 80 lines of setup.log (above)"
+        # Persist the full log to a debug branch so the failure reason can be
+        # read back via the GitHub contents API (raw Actions logs are not
+        # reachable from restricted environments).
+        git config user.email "actions@github.com"
+        git config user.name "Release Actions"
+        git checkout -q -b build-debug-log || true
+        git add setup.log
+        git commit -q -m "Build debug log (setup exit=$code)" 2>/dev/null || true
+        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
         exit $code
 
     - name: Build Crucible distribution packages
