@@ -71,11 +71,11 @@ jobs:
     - name: Rename JAR and libraries archive with release version
       run: |
         for file in build/distributions/*-server.jar; do
-          mv "$file" "build/distributions/HaswellCore-Java27-1.0.0-v1-server.jar"
+          mv "$file" "build/distributions/HaswellCore.Java27-v1.jar"
         done
         # Rename the libraries archive (produced by the packageLibraries task) to match the release naming.
         for file in build/distributions/libraries.zip; do
-          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore-Java27-1.0.0-v1-libraries.zip"
+          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore.Java27-v1-libraries.zip"
         done
         ls -la build/distributions/
 
@@ -102,9 +102,9 @@ jobs:
 
           ## Установка
 
-          1. Скачайте `HaswellCore-Java27-1.0.0-v1-server.jar` (раздел Assets ниже).
-          2. Поместите jar в рабочую папку сервера и запустите: `java -jar HaswellCore-Java27-1.0.0-v1-server.jar nogui`.
-          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте `HaswellCore-Java27-1.0.0-v1-libraries.zip` в корень сервера.
+          1. Скачайте `HaswellCore.Java27-v1.jar` (раздел Assets ниже).
+          2. Поместите jar в рабочую папку сервера и запустите: `java -jar HaswellCore.Java27-v1.jar nogui`.
+          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте `HaswellCore.Java27-v1-libraries.zip` в корень сервера.
         files: |
           build/distributions/*
           java9args.txt
