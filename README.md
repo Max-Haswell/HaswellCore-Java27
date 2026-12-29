@@ -1,6 +1,3 @@
-![](https://img.shields.io/github/v/release/CrucibleMC/Crucible?color=sucess&style=flat-square)
-![](https://img.shields.io/github/actions/workflow/status/CrucibleMC/Crucible/staging-build.yml?style=flat-square)
-![](https://img.shields.io/discord/682358465175355393?color=blue&label=Discord&logo=Discord&style=flat-square)
 ![HaswellCore](logo.png)
 ### Что такое Crucible?
 
