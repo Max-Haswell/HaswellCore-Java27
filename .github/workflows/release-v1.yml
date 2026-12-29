@@ -44,7 +44,19 @@ jobs:
         exit $code
 
     - name: Build Crucible distribution packages
-      run: ./gradlew buildPackages
+      id: build
+      run: |
+        set +e
+        ./gradlew buildPackages > buildpackages.log 2>&1
+        code=$?
+        echo "exit=$code" >> $GITHUB_OUTPUT
+        git config user.email "actions@github.com"
+        git config user.name "Release Actions"
+        git checkout -q -b build-debug-log || true
+        git add -f setup.log buildpackages.log
+        git commit -q -m "Build debug logs (buildPackages exit=$code)" 2>/dev/null || true
+        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
+        exit $code
 
     - name: Get commit count
       id: commit_count
