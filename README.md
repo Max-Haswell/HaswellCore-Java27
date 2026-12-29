@@ -1,4 +1,4 @@
-![HaswellCore](logo.png)
+[![HaswellCore Java 27](logo.png)](logo.png)
 ### Что такое HaswellCore Java 27?
 
 **HaswellCore Java 27** — это fork проекта [Crucible](https://github.com/CrucibleMC/Crucible),
