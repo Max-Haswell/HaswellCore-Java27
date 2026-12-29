@@ -45,22 +45,30 @@ jobs:
 
     - name: Diagnostics - check patched cauldron source
       run: |
-        F=eclipse/cauldron/src/main/java/net/minecraft/network/NetHandlerPlayServer.java
         {
-          echo "=== file exists? ==="
-          ls -la "$F" 2>&1
-          echo "=== grep for patched methods ==="
-          grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" "$F" 2>&1 | head -20
-          echo "=== file line count ==="
-          wc -l "$F" 2>&1
-          echo "=== first 5 lines ==="
-          head -5 "$F" 2>&1
+          echo "=== ZIP_PATCHED_CDN (post cauldronPatchJar, SRG names) ==="
+          mkdir -p /tmp/p && cd /tmp/p && rm -rf * 
+          unzip -o -q "$GITHUB_WORKSPACE/build/cauldronTmp/minecraft_patched.zip" "net/minecraft/network/NetHandlerPlayServer.java" 2>&1
+          grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" net/minecraft/network/NetHandlerPlayServer.java 2>&1 | head
+          echo "line count: $(wc -l < net/minecraft/network/NetHandlerPlayServer.java 2>/dev/null)"
+          echo ""
+          echo "=== ZIP_RENAMED_CDN (post remapCauldronJar, MCP names) ==="
+          mkdir -p /tmp/r && cd /tmp/r && rm -rf *
+          unzip -o -q "$GITHUB_WORKSPACE/build/cauldronTmp/minecraft_renamed.zip" "net/minecraft/network/NetHandlerPlayServer.java" 2>&1
+          grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" net/minecraft/network/NetHandlerPlayServer.java 2>&1 | head
+          echo "line count: $(wc -l < net/minecraft/network/NetHandlerPlayServer.java 2>/dev/null)"
+          echo ""
+          echo "=== patch file first hunk context (SRG or MCP names?) ==="
+          grep -A2 "^@@" "$GITHUB_WORKSPACE/patches/net/minecraft/network/NetHandlerPlayServer.java.patch" | head -8
+          echo "=== count of func_ (SRG) in patch context ==="
+          grep -c "func_\|field_" "$GITHUB_WORKSPACE/patches/net/minecraft/network/NetHandlerPlayServer.java.patch"
         } > diags.log 2>&1
+        cd "$GITHUB_WORKSPACE"
         git config user.email "actions@github.com"
         git config user.name "Release Actions"
         git checkout -q -b build-debug-log 2>/dev/null || git checkout -q build-debug-log 2>/dev/null || true
         git add -f diags.log
-        git commit -q -m "Diagnostics: cauldron NetHandlerPlayServer patch state" 2>/dev/null || true
+        git commit -q -m "Diagnostics: cauldron patch application state" 2>/dev/null || true
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
 
     - name: Build Crucible distribution packages
