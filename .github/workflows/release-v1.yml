@@ -41,9 +41,16 @@ jobs:
 
     - name: Upload build errors to issue on failure
       if: failure()
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
-        { echo "## Build errors (run ${{ github.run_id }})"; echo '```'; cat /tmp/errors.log; echo '```'; } > /tmp/issue_body.md
-        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md
+        set +e
+        echo "=== errors.log size: $(wc -c < /tmp/errors.log 2>/dev/null || echo 0) ==="
+        echo "=== errors.log content ==="
+        cat /tmp/errors.log 2>/dev/null || true
+        echo ""
+        { echo "## Build errors (run ${{ github.run_id }})"; echo '```'; cat /tmp/errors.log 2>/dev/null; echo '```'; } > /tmp/issue_body.md
+        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body-file /tmp/issue_body.md 2>&1 || echo "gh issue create FAILED (non-fatal)"
 
     - name: Compute next version
       id: version
