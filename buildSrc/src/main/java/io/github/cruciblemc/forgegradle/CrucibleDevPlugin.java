@@ -66,7 +66,7 @@ public class CrucibleDevPlugin extends DevBasePlugin {
 
     // the master task.
     task = makeTask("buildPackages");
-    task.dependsOn("cleanPackages", "packageServer", "packageApi");
+    task.dependsOn("cleanPackages", "packageServer", "packageApi", "packageLibraries");
     task.setGroup("crucible");
     task.setDescription("Builds all distribution package for Crucible");
   }

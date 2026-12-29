@@ -68,10 +68,14 @@ jobs:
       run: |
         echo "sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
-    - name: Rename JAR with release version
+    - name: Rename JAR and libraries archive with release version
       run: |
         for file in build/distributions/*-server.jar; do
           mv "$file" "build/distributions/HaswellCore-Java27-1.0.0-v1-server.jar"
+        done
+        # Rename the libraries archive (produced by the packageLibraries task) to match the release naming.
+        for file in build/distributions/libraries.zip; do
+          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore-Java27-1.0.0-v1-libraries.zip"
         done
         ls -la build/distributions/
 
@@ -87,7 +91,11 @@ jobs:
           Первый релиз проекта HaswellCore Java 27 (форк Crucible).
 
           ## Содержимое
-          - Сборка релиза с исправлением всех найденных ошибок кода:
+          - **HaswellCore-Java27-1.0.0-v1-server.jar** — серверный jar
+          - **HaswellCore-Java27-1.0.0-v1-libraries.zip** — архив со всеми библиотеками, необходимыми для работы сервера (для автономной установки без скачивания библиотек в运行时)
+          - **java9args.txt** — аргументы запуска для Java 9+
+
+          Сборка релиза с исправлением всех найденных ошибок кода:
             - HTTP-проверка статуса в LibraryManager
             - Знаковое раскручивание координат в BlockCoords
             - Рекурсия в listIterator() в HashedArrayList
