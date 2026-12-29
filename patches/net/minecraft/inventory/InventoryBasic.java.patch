@@ -30,7 +30,7 @@
 +    @Override
 +    public ItemStack[] getContents()
 +    {
-+        return null;
++        return inventoryContents != null ? inventoryContents : new ItemStack[0];
 +    }
 +
 +    @Override

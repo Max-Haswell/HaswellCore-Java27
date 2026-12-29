@@ -97,7 +97,7 @@ val deferredLibraries = mapOf("org.openjdk.nashorn:nashorn-core" to 11)
 configurations["implementation"].extendsFrom(libraries)
 
 dependencies {
-    "libraries"("com.gtnewhorizons.retrofuturabootstrap:RetroFuturaBootstrap:1.1.0") {
+    "libraries"("com.gtnewhorizons.retrofuturabootstrap:RetroFuturaBootstrap:1.1.2") {
         exclude(group = "org.apache.logging.log4j")
     }
     "libraries"("com.google.code.gson:gson:2.14.0")
@@ -144,7 +144,7 @@ dependencies {
     "libraries"("net.sourceforge.argo:argo:2.25")
     "libraries"("com.googlecode.json-simple:json-simple:1.1")
     "libraries"("org.xerial:sqlite-jdbc:3.7.2")
-    "libraries"("mysql:mysql-connector-java:5.1.14")
+    "libraries"("mysql:mysql-connector-java:8.0.33")
     "libraries"("javax.persistence:persistence-api:1.0.2")
     "libraries"("pw.prok:KImagine:0.2.0@jar")
     "libraries"("org.apache.httpcomponents:httpclient:4.4.1")
