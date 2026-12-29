@@ -43,6 +43,26 @@ jobs:
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
         exit $code
 
+    - name: Diagnostics - check patched cauldron source
+      run: |
+        F=eclipse/cauldron/src/main/java/net/minecraft/network/NetHandlerPlayServer.java
+        {
+          echo "=== file exists? ==="
+          ls -la "$F" 2>&1
+          echo "=== grep for patched methods ==="
+          grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" "$F" 2>&1 | head -20
+          echo "=== file line count ==="
+          wc -l "$F" 2>&1
+          echo "=== first 5 lines ==="
+          head -5 "$F" 2>&1
+        } > diags.log 2>&1
+        git config user.email "actions@github.com"
+        git config user.name "Release Actions"
+        git checkout -q -b build-debug-log || true
+        git add -f diags.log setup.log buildpackages.log "$F" 2>/dev/null || git add -f diags.log setup.log buildpackages.log 2>/dev/null || true
+        git commit -q -m "Diagnostics: cauldron NetHandlerPlayServer patch state" 2>/dev/null || true
+        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
+
     - name: Build Crucible distribution packages
       id: build
       run: |
