@@ -47,15 +47,18 @@ public class BlockCoords {
     }
 
     public static int getX(long packedPos) {
-        return (int)(packedPos << 64 - X_OFFSET - PACKED_X_LENGTH >> 64 - PACKED_X_LENGTH);
+        int value = (int) ((packedPos >>> (64 - X_OFFSET - PACKED_X_LENGTH)) & PACKED_X_MASK);
+        return value >= (1 << (PACKED_X_LENGTH - 1)) ? value - (1 << PACKED_X_LENGTH) : value;
     }
 
     public static int getY(long packedPos) {
-        return (int)(packedPos << 64 - PACKED_Y_LENGTH >> 64 - PACKED_Y_LENGTH);
+        int value = (int) ((packedPos >>> (64 - PACKED_Y_LENGTH)) & PACKED_Y_MASK);
+        return value >= (1 << (PACKED_Y_LENGTH - 1)) ? value - (1 << PACKED_Y_LENGTH) : value;
     }
 
     public static int getZ(long packedPos) {
-        return (int)(packedPos << 64 - Z_OFFSET - PACKED_Z_LENGTH >> 64 - PACKED_Z_LENGTH);
+        int value = (int) ((packedPos >>> (64 - Z_OFFSET - PACKED_Z_LENGTH)) & PACKED_Z_MASK);
+        return value >= (1 << (PACKED_Z_LENGTH - 1)) ? value - (1 << PACKED_Z_LENGTH) : value;
     }
 
     public static long asLong(int x, int y, int z) {
