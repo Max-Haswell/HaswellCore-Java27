@@ -128,6 +128,8 @@ jobs:
           ["Add RUS-map entry for the self-referencing commit"]="Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)"
           ["Use commit subject as release-notes fallback instead of generic text (breaks self-entry loop)"]="Сделать subject коммита fallback для примечаний релиза вместо generic-текста (разрывает цикл self-entry)"
           ["Add subject-keyed RUS map; enforce Russian-only release-note descriptions"]="Добавить subject-ключимый RUS-маппинг; закрепить правило русского-only для описаний изменений"
+          ["Fix duplicate closing paren in notes-generation block (syntax error)"]="Исправить дубликат закрывающей скобки в блоке генерации примечаний (синтаксическая ошибка)"
+          ["Add RUS_SUBJ entries for syntax-fix commits; enforce Russian-only notes"]="Добавить записи RUS_SUBJ для коммитов фикса синтаксиса; закрепить русскоязычные примечания"
         )
         {
           echo "## Внесённые изменения"
