@@ -257,7 +257,7 @@ public class Crucible_JsonToNBT {
             // MC 1.7.10 has no NBTTagLongArray tag (long arrays were added in 1.13),
             // so preserve the long values as an NBTTagList of NBTTagLong.
             NBTTagList longList = new NBTTagList();
-            for (Long value : this.readArray((byte) 9, (byte) 4)) {
+            for (Long value : this.<Long>readArray((byte) 9, (byte) 4)) {
                 longList.appendTag(new NBTTagLong(value));
             }
             return longList;

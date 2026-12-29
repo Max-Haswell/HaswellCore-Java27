@@ -43,36 +43,6 @@ jobs:
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
         exit $code
 
-    - name: Diagnostics - check patched cauldron source
-      run: |
-        set +e
-        WS="$GITHUB_WORKSPACE"
-        OUT="$WS/diags.log"
-        : > "$OUT"
-        echo "=== ZIP_PATCHED_CDN (post cauldronPatchJar, SRG names) ===" >> "$OUT"
-        rm -rf /tmp/p; mkdir -p /tmp/p
-        unzip -o -q "$WS/build/cauldronTmp/minecraft_patched.zip" "net/minecraft/network/NetHandlerPlayServer.java" > /tmp/p/u.log 2>&1
-        echo "unzip exit=$?" >> "$OUT"
-        grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" /tmp/p/net/minecraft/network/NetHandlerPlayServer.java >> "$OUT" 2>&1
-        echo "line count: $(wc -l < /tmp/p/net/minecraft/network/NetHandlerPlayServer.java 2>/dev/null)" >> "$OUT"
-        echo "" >> "$OUT"
-        echo "=== ZIP_RENAMED_CDN (post remapCauldronJar, MCP names) ===" >> "$OUT"
-        rm -rf /tmp/r; mkdir -p /tmp/r
-        unzip -o -q "$WS/build/cauldronTmp/minecraft_renamed.zip" "net/minecraft/network/NetHandlerPlayServer.java" > /tmp/r/u.log 2>&1
-        echo "unzip exit=$?" >> "$OUT"
-        grep -n "getPlayerB\|public void teleport(Location\|isDisconnected" /tmp/r/net/minecraft/network/NetHandlerPlayServer.java >> "$OUT" 2>&1
-        echo "line count: $(wc -l < /tmp/r/net/minecraft/network/NetHandlerPlayServer.java 2>/dev/null)" >> "$OUT"
-        echo "" >> "$OUT"
-        echo "=== patch SRG-name count ===" >> "$OUT"
-        grep -c "func_\|field_" "$WS/patches/net/minecraft/network/NetHandlerPlayServer.java.patch" >> "$OUT" 2>&1
-        git config user.email "actions@github.com"
-        git config user.name "Release Actions"
-        git checkout -q build-debug-log 2>/dev/null
-        git add -f "$OUT"
-        git commit -q -m "Diagnostics: cauldron patch application state" 2>/dev/null
-        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null
-        true
-
     - name: Build Crucible distribution packages
       id: build
       run: |
