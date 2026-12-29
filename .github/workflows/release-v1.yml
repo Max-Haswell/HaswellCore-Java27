@@ -1,6 +1,9 @@
-name: Release v1 build
+name: Release build
 
 on:
+  push:
+    branches:
+      - arena/679e7a08-haswellcore-java27
   workflow_dispatch:
 
 permissions:
@@ -26,85 +29,81 @@ jobs:
       run: ./gradlew --version
 
     - name: Setup Crucible
-      id: setup
-      run: |
-        set +e
-        ./gradlew cleanCache clean setupCrucible --refresh-dependencies > setup.log 2>&1
-        code=$?
-        echo "exit=$code" >> $GITHUB_OUTPUT
-        # Persist the full log to a debug branch so the failure reason can be
-        # read back via the GitHub contents API (raw Actions logs are not
-        # reachable from restricted environments).
-        git config user.email "actions@github.com"
-        git config user.name "Release Actions"
-        git checkout -q -b build-debug-log || true
-        git add -f setup.log
-        git commit -q -m "Build debug log (setup exit=$code)" 2>/dev/null || true
-        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
-        exit $code
+      run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
 
     - name: Build Crucible distribution packages
-      id: build
-      run: |
-        set +e
-        ./gradlew buildPackages > buildpackages.log 2>&1
-        code=$?
-        echo "exit=$code" >> $GITHUB_OUTPUT
-        git config user.email "actions@github.com"
-        git config user.name "Release Actions"
-        git checkout -q -b build-debug-log || true
-        git add -f setup.log buildpackages.log
-        git commit -q -m "Build debug logs (buildPackages exit=$code)" 2>/dev/null || true
-        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
-        exit $code
+      run: ./gradlew buildPackages
 
-    - name: Get commit count
-      id: commit_count
+    - name: Compute next version
+      id: version
       run: |
-        echo "count=$(git rev-list --count HEAD)" >> $GITHUB_OUTPUT
+        # Auto-increment the release version from the highest existing vN tag.
+        max=0
+        for tag in $(git tag -l 'v*'); do
+          num=${tag#v}
+          if [ -n "$num" ] && [ "$num" -gt "$max" ] 2>/dev/null; then
+            max=$num
+          fi
+        done
+        next=$((max + 1))
+        echo "tag=v${next}" >> $GITHUB_OUTPUT
+        echo "version=${next}" >> $GITHUB_OUTPUT
+        echo "Next release will be v${next} (latest tag: v${max})"
 
-    - name: Get short SHA
-      id: short_sha
+    - name: Generate release notes
+      id: notes
       run: |
-        echo "sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+        v="${{ steps.version.outputs.version }}"
+        prev=$(git tag -l 'v*' | sort -V | tail -1)
+        if [ -z "$prev" ]; then
+          prev=$(git rev-list --max-parents=0 HEAD)
+        fi
+        {
+          echo "## Внесённые изменения"
+          echo ""
+          echo "| # | Описание изменений | Коммит |"
+          echo "|---|--------------------|--------|"
+          idx=1
+          any=0
+          for c in $(git log --format=%H ${prev}..HEAD); do
+            short=$(git log -1 --format=%h $c)
+            subject=$(git log -1 --format=%s $c)
+            subject="${subject//|/\\|}"
+            echo "| ${idx} | ${subject} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/${c}) |"
+            idx=$((idx+1))
+            any=1
+          done
+          if [ "$any" -eq 0 ]; then
+            echo "| 1 | $(git log -1 --format=%s HEAD) | [$(git log -1 --format=%h HEAD)](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
+          fi
+          echo ""
+          echo "## Установка"
+          echo ""
+          echo "1. Скачайте \`HaswellCore.Java27-v${v}.jar\` и \`java9args.txt\` (раздел Assets ниже)."
+          echo "2. Поместите файлы в рабочую папку сервера и запустите: \`java @java9args.txt -jar HaswellCore.Java27-v${v}.jar nogui\`."
+          echo "3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте \`HaswellCore.Java27-v${v}-libraries.zip\` в корень сервера."
+        } > release_notes.md
+        cat release_notes.md
 
     - name: Rename JAR and libraries archive with release version
       run: |
+        v="${{ steps.version.outputs.version }}"
         for file in build/distributions/*-server.jar; do
-          mv "$file" "build/distributions/HaswellCore.Java27-v1.jar"
+          mv "$file" "build/distributions/HaswellCore.Java27-v${v}.jar"
         done
         # Rename the libraries archive (produced by the packageLibraries task) to match the release naming.
         for file in build/distributions/libraries.zip; do
-          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore.Java27-v1-libraries.zip"
+          [ -f "$file" ] && mv "$file" "build/distributions/HaswellCore.Java27-v${v}-libraries.zip"
         done
         ls -la build/distributions/
 
-    - name: Create GitHub release v1
+    - name: Create GitHub release
       uses: softprops/action-gh-release@v1
       with:
-        tag_name: v1
-        name: HaswellCore Java 27 - v1
+        tag_name: ${{ steps.version.outputs.tag }}
+        name: HaswellCore Java 27 - v${{ steps.version.outputs.version }}
         prerelease: false
-        allow_updates: true
-        body: |
-          ## Внесённые изменения
-
-          | # | Описание изменений | Коммит |
-          |---|--------------------|--------|
-          | 1 | LibraryManager: проверка HTTP-статуса теперь отдаёт приоритет ошибочным кодам — ошибки HTTP больше не записываются как файлы библиотек | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-          | 2 | BlockCoords: знаковое раскручивание отрицательных координат через `>>>` и маску — getX/getY/getZ теперь корректно работают с отрицательными значениями | [cc74b6c](https://github.com/Max-Haswell/HaswellCore-Java27/commit/cc74b6cfc592fa7d6843549cb17081b0e242da0d) |
-          | 3 | HashedArrayList.listIterator(): исправлена бесконечная рекурсия — теперь используется super.listIterator() | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-          | 4 | HashedArrayListIterator: исправлен NPE — множество для поиска теперь присваивается в конструкторе; конструктор расширен до Set<TileEntity> | [19a8e40](https://github.com/Max-Haswell/HaswellCore-Java27/commit/19a8e4086ce868b13419edb1da16d8b356545c48) |
-          | 5 | HashedArrayList.set(int, TileEntity): теперь удаляет старый элемент перед добавлением нового, вместо удаления нового | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-          | 6 | BeaconEffectEvent.setCancelled(): исправлено игнорирование параметра — this.cancelled теперь присваивает переданное значение | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-          | 7 | Crucible_JsonToNBT: парсинг long-массивов NBT через NBTTagList из NBTTagLong — вместо NBTTagLongArray, absent в MC 1.7.10 | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-          | 8 | ConfigMapper: исправлено дублирующееся условие equals(YamlConfig.class) → equals(Object.class) | [f90e1de](https://github.com/Max-Haswell/HaswellCore-Java27/commit/f90e1deb5048ea6afa2219058ef097fbfa1670b2) |
-
-          ## Установка
-
-          1. Скачайте `HaswellCore.Java27-v1.jar` и `java9args.txt` (раздел Assets ниже).
-          2. Поместите файлы в рабочую папку сервера и запустите: `java @java9args.txt -jar HaswellCore.Java27-v1.jar nogui`.
-          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной установки без интернета разархивируйте `HaswellCore.Java27-v1-libraries.zip` в корень сервера.
+        body_path: release_notes.md
         files: |
           build/distributions/*
           java9args.txt
