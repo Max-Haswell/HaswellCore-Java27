@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: write
-  gists: write
+  issues: write
 
 jobs:
   build:
@@ -37,13 +37,10 @@ jobs:
         set -o pipefail
         ./gradlew buildPackages 2>&1 | tee /tmp/build.log
 
-    - name: Upload build log to gist on failure
+    - name: Upload build log to issue on failure
       if: failure()
       run: |
-        GIST_URL=$(gh gist create --desc "build-log-diagnosis" --file build.log:/tmp/build.log 2>/dev/null | head -1)
-        echo "GIST_URL=$GIST_URL"
-        echo "GIST_URL=$GIST_URL" >> $GITHUB_ENV
-        echo "gist url: $GIST_URL"
+        gh issue create --title "Build log diagnosis ${{ github.run_id }}" --body-file /tmp/build.log
 
     - name: Compute next version
       id: version
