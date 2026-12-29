@@ -129,7 +129,6 @@ jobs:
           ["Use commit subject as release-notes fallback instead of generic text (breaks self-entry loop)"]="Сделать subject коммита fallback для примечаний релиза вместо generic-текста (разрывает цикл self-entry)"
           ["Add subject-keyed RUS map; enforce Russian-only release-note descriptions"]="Добавить subject-ключимый RUS-маппинг; закрепить правило русского-only для описаний изменений"
         )
-        )
         {
           echo "## Внесённые изменения"
           echo ""
