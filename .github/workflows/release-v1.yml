@@ -26,7 +26,18 @@ jobs:
       run: ./gradlew --version
 
     - name: Setup Crucible
-      run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
+      id: setup
+      run: |
+        set +e
+        ./gradlew cleanCache clean setupCrucible --refresh-dependencies > setup.log 2>&1
+        code=$?
+        echo "exit=$code" >> $GITHUB_OUTPUT
+        # Emit the tail as error/warning annotations so the failure reason is
+        # retrievable via the Actions API even if raw logs are purged/blocked.
+        echo "::error::Setup Crucible failed with exit code $code. Log tail below."
+        tail -n 80 setup.log | sed 's/^/::error::/'
+        echo "::error::Last 80 lines of setup.log (above)"
+        exit $code
 
     - name: Build Crucible distribution packages
       run: ./gradlew buildPackages
