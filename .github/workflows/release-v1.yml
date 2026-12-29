@@ -58,8 +58,8 @@ jobs:
         } > diags.log 2>&1
         git config user.email "actions@github.com"
         git config user.name "Release Actions"
-        git checkout -q -b build-debug-log || true
-        git add -f diags.log setup.log buildpackages.log "$F" 2>/dev/null || git add -f diags.log setup.log buildpackages.log 2>/dev/null || true
+        git checkout -q -b build-debug-log 2>/dev/null || git checkout -q build-debug-log 2>/dev/null || true
+        git add -f diags.log
         git commit -q -m "Diagnostics: cauldron NetHandlerPlayServer patch state" 2>/dev/null || true
         git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
 
