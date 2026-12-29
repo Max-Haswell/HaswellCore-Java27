@@ -83,34 +83,28 @@ jobs:
       uses: softprops/action-gh-release@v1
       with:
         tag_name: v1
-        name: HaswellCore Java 27 v1
+        name: HaswellCore Java 27 - v1
         prerelease: false
         allow_updates: true
         body: |
-          ## HaswellCore Java 27 — v1
+          ## Внесённые изменения
+          ${{ steps.short_sha.outputs.sha }} Исправлена проверка HTTP-статуса в LibraryManager — ошибки HTTP больше не записываются как библиотеки
+          ${{ steps.short_sha.outputs.sha }} Исправлено знаковое раскручивание координат в BlockCoords (getX/getY/getZ)
+          ${{ steps.short_sha.outputs.sha }} Исправлена бесконечная рекурсия в HashedArrayList.listIterator()
+          ${{ steps.short_sha.outputs.sha }} Исправлен NPE в HashedArrayListIterator (множество для поиска не задавалось)
+          ${{ steps.short_sha.outputs.sha }} Исправлен HashedArrayList.set() — удалялся новый, а не старый элемент
+          ${{ steps.short_sha.outputs.sha }} Исправлено игнорирование параметра в BeaconEffectEvent.setCancelled()
+          ${{ steps.short_sha.outputs.sha }} Исправлен парсинг long-массивов NBT в Crucible_JsonToNBT
+          ${{ steps.short_sha.outputs.sha }} Исправлено дублирующееся условие в ConfigMapper
 
-          Первый релиз проекта **HaswellCore Java 27** — форк [Crucible](https://github.com/CrucibleMC/Crucible),
-          серверная реализация CraftBukkit и Forge для Minecraft 1.7.10.
+          ## Установка
+          1. Скачайте `HaswellCore-Java27-1.0.0-v1-server.jar` (раздел Assets ниже).
+          2. Поместите jar в рабочую папку сервера и запустите с Java 27: `java -jar HaswellCore-Java27-1.0.0-v1-server.jar nogui`.
+          3. Библиотеки скачиваются автоматически при первом запуске. Для автономной работы без интернета разархивируйте `HaswellCore-Java27-1.0.0-v1-libraries.zip` в корень сервера.
 
-          ### Changes
-          * Fixed HTTP status check in `LibraryManager` (error responses were written as library jars)
-          * Fixed sign-unwrap of negative coordinates in `BlockCoords.getX/getY/getZ`
-          * Fixed infinite recursion in `HashedArrayList.listIterator()`
-          * Fixed NPE in `HashedArrayListIterator` (lookup set was never assigned)
-          * Fixed `HashedArrayList.set()` removing the new element instead of the old one
-          * Fixed `BeaconEffectEvent.setCancelled()` always cancelling (parameter was ignored)
-          * Fixed long-array NBT parsing in `Crucible_JsonToNBT`
-          * Fixed duplicated condition in `ConfigMapper`
-
-          ### Assets
-          * **HaswellCore-Java27-1.0.0-v1-server.jar** — серверный jar
-          * **HaswellCore-Java27-1.0.0-v1-libraries.zip** — архив со всеми библиотеками сервера (для автономной установки)
-          * **java9args.txt** — аргументы запуска для Java 9+
-
-          ### Build info
-          * Commit: `${{ github.sha }}`
-          * Dev build number: dev-${{ steps.commit_count.outputs.count }}
-          * SHA: `${{ steps.short_sha.outputs.sha }}`
+          ## Build info
+          Commit: `${{ github.sha }}`
+          Dev build number: dev-${{ steps.commit_count.outputs.count }}
         files: |
           build/distributions/*
           java9args.txt
