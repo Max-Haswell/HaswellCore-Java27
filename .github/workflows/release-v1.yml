@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -32,7 +33,12 @@ jobs:
       run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
 
     - name: Build Crucible distribution packages
-      run: ./gradlew buildPackages
+      run: |
+        set +e
+        ./gradlew buildPackages 2>&1 | tee /tmp/build.log
+        rc=${PIPESTATUS[0]}
+        set -e
+        exit $rc
 
     - name: Diagnose build failure
       if: failure()
@@ -41,9 +47,11 @@ jobs:
           echo "## Build error diagnosis"
           echo ""
           echo '```'
-          find . -name 'errors.log' -exec cat {} \; 2>/dev/null | tail -c 20000
-          echo ""
-          find build -name '*.log' -exec cat {} \; 2>/dev/null | grep -iE 'error|exception|cannot|\.java:' | tail -c 15000
+          if [ -f /tmp/build.log ]; then
+            grep -iE 'error|exception|cannot|what|\.java:' /tmp/build.log | tail -c 20000
+          else
+            echo "no build.log captured"
+          fi
           echo '```'
         } > /tmp/diag.txt
         BODY=$(cat /tmp/diag.txt)
