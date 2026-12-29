@@ -88,27 +88,11 @@ jobs:
     - name: Rename JAR and libraries archive with release version
       run: |
         v="${{ steps.version.outputs.version }}"
-        {
-          echo "version=$v"
-          echo "--- build/distributions tree ---"
-          ls -laR build/distributions/ 2>&1 || true
-          echo "--- find *-server.jar ---"
-          find build/distributions -name '*-server.jar' 2>&1 || true
-        } > rename_debug.log
-        git config user.email "actions@github.com"
-        git config user.name "Release Actions"
-        git checkout -q -b build-debug-log 2>/dev/null || true
-        git add -f rename_debug.log 2>/dev/null || true
-        git commit -q -m "Rename debug log before (version=$v)" 2>/dev/null || true
-        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
-        # Locate the server jar whether Gradle wrote it flat or nested (the version
-        # string carries the branch name, which contains '/' and can nest the file).
+        # The version string carries the branch name, which contains '/' and can make
+        # Gradle nest the server jar in a subdirectory, so locate it recursively.
         server_jar=$(find build/distributions -name '*-server.jar' -print -quit 2>/dev/null)
         if [ -z "$server_jar" ]; then
-          echo "ERROR: no *-server.jar found under build/distributions" | tee -a rename_debug.log
-          git add -f rename_debug.log 2>/dev/null || true
-          git commit -q -m "Rename debug log error (version=$v)" 2>/dev/null || true
-          git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
+          echo "::error::No *-server.jar found under build/distributions"
           exit 1
         fi
         mv "$server_jar" "build/distributions/HaswellCore.Java27-v${v}.jar"
@@ -117,13 +101,6 @@ jobs:
         if [ -n "$lib_zip" ]; then
           mv "$lib_zip" "build/distributions/HaswellCore.Java27-v${v}-libraries.zip"
         fi
-        {
-          echo "--- after rename ---"
-          ls -la build/distributions/ 2>&1 || true
-        } >> rename_debug.log
-        git add -f rename_debug.log 2>/dev/null || true
-        git commit -q -m "Rename debug log after (version=$v)" 2>/dev/null || true
-        git push -q -f origin build-debug-log:build-debug-log 2>/dev/null || true
         ls -la build/distributions/
 
     - name: Create GitHub release
