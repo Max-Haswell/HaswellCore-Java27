@@ -133,7 +133,17 @@
 +        return sb.append('"').toString();
 +    }
 +
-+    // HaswellCore start - equals()/hashCode() performance (#599): short-circuit equals on hashCode
++    // HaswellCore start - equals()/hashCode() performance (#599): content-based hashCode, short-circuit equals on hash
++    @Override
++    public int hashCode()
++    {
++        if (this.tagMap == null)
++        {
++            return 0;
++        }
++        return this.tagMap.hashCode();
++    }
++
 +    @Override
 +    public boolean equals(Object p_equals_1_)
 +    {

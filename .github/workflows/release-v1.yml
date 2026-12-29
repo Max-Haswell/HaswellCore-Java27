@@ -34,6 +34,21 @@ jobs:
     - name: Build Crucible distribution packages
       run: ./gradlew buildPackages
 
+    - name: Diagnose build failure
+      if: failure()
+      run: |
+        {
+          echo "## Build error diagnosis"
+          echo ""
+          echo '```'
+          find . -name 'errors.log' -exec cat {} \; 2>/dev/null | tail -c 20000
+          echo ""
+          find build -name '*.log' -exec cat {} \; 2>/dev/null | grep -iE 'error|exception|cannot|\.java:' | tail -c 15000
+          echo '```'
+        } > /tmp/diag.txt
+        BODY=$(cat /tmp/diag.txt)
+        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$(head -c 25000 <<< "$BODY")" 2>&1 || echo "gh issue create exit=$?"
+
     - name: Compute next version
       id: version
       run: |
