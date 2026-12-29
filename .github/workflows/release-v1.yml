@@ -118,6 +118,18 @@ jobs:
           ["58606b7"]="Добавить запись в RUS-маппинг для коммита добавления 52 описаний (self-entry)"
           ["79c8646"]="Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)"
         )
+        # Subject-keyed map: commit subjects are known before committing, so a commit
+        # that edits this map can describe itself in Russian without a chicken-and-egg loop.
+        declare -A RUS_SUBJ=(
+          ["Translate release-notes change descriptions to Russian via commit-hash map"]="Перевести описания изменений в примечания релиза на русский через маппинг хэшей коммитов"
+          ["Expand Russian change-description map with legacy commits from v2"]="Дополнить маппинг русских описаний изменений легаси коммитами из v2"
+          ["Add precise Russian descriptions for all 52 commits in release-notes RUS map"]="Добавить точные русские описания для всех 52 коммитов в маппинг описаний изменений релиза"
+          ["Add RUS-map entry for the 52-commit description commit itself"]="Добавить запись в RUS-маппинг для коммита добавления 52 описаний (self-entry)"
+          ["Add RUS-map entry for the self-referencing commit"]="Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)"
+          ["Use commit subject as release-notes fallback instead of generic text (breaks self-entry loop)"]="Сделать subject коммита fallback для примечаний релиза вместо generic-текста (разрывает цикл self-entry)"
+          ["Add subject-keyed RUS map; enforce Russian-only release-note descriptions"]="Добавить subject-ключимый RUS-маппинг; закрепить правило русского-only для описаний изменений"
+        )
+        )
         {
           echo "## Внесённые изменения"
           echo ""
@@ -128,7 +140,15 @@ jobs:
           for c in $(git log --format=%H ${prev}..HEAD); do
             short=$(git log -1 --format=%h $c)
             subj=$(git log -1 --format=%s $c)
-            desc="${RUS[$short]:-$subj}"
+            # Russian-only descriptions: hash map first, then subject map, then Russian fallback.
+            # Never emit the English commit subject as a description.
+            desc="${RUS[$short]}"
+            if [ -z "$desc" ]; then
+              desc="${RUS_SUBJ[$subj]}"
+            fi
+            if [ -z "$desc" ]; then
+              desc="Изменения в релизе"
+            fi
             desc="${desc//|/\\|}"
             echo "| ${idx} | ${desc} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/${c}) |"
             idx=$((idx+1))
@@ -136,8 +156,7 @@ jobs:
           done
           if [ "$any" -eq 0 ]; then
             short=$(git log -1 --format=%h HEAD)
-            subj=$(git log -1 --format=%s HEAD)
-            echo "| 1 | ${subj} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
+            echo "| 1 | Изменения в релизе | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
           fi
           echo ""
           echo "## Установка"
