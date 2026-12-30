@@ -27,12 +27,9 @@
  
      private static Status status = PENDING;
      private static String target = null;
-
-@@ -75,75 +75,5 @@
-         BETA,
-         BETA_OUTDATED
+@@ -77,72 +61,3 @@
      }
--
+ 
 -    public static void startVersionCheck()
 -    {
 -        new Thread("Forge Version Check")
@@ -104,4 +101,3 @@
 -    }
  }
  
-
