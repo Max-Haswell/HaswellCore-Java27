@@ -21,13 +21,11 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
     }
 
     @Override
-    public boolean add(int arg0, TileEntity arg1) {
+    public void add(int arg0, TileEntity arg1) {
         boolean flag = hashed.add(arg1);
 
         if (flag)
             super.add(arg0, arg1);
-
-        return flag;
     }
 
     @Override
@@ -37,8 +35,8 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
         // Add one element at a time: hashed.addAll() only reports whether at least one
         // element was new, and super.addAll() would then re-add the already present ones,
         // leaving duplicates in the list that the set does not know about.
-        for (TileEntity te : arg0) {
-            if (add(te)) {
+        for (Object object : arg0) {
+            if (add((TileEntity) object)) {
                 flag = true;
             }
         }
@@ -51,8 +49,10 @@ public class HashedArrayList<TileEntity> extends ArrayList<TileEntity> {
         boolean flag = false;
         int index = arg0;
 
-        for (TileEntity te : arg1) {
-            if (add(index++, te)) {
+        for (Object object : arg1) {
+            TileEntity te = (TileEntity) object;
+            if (hashed.add(te)) {
+                super.add(index++, te);
                 flag = true;
             }
         }
