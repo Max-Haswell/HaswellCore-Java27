@@ -466,7 +466,20 @@
  
 -            this.mcServer.getConfigurationManager().transferPlayerToDimension(this, p_71027_1_);
 +            // CraftBukkit start
-+            TeleportCause cause = (this.dimension == 1 || p_71027_1_ == 1) ? TeleportCause.END_PORTAL : TeleportCause.NETHER_PORTAL;
++            // HaswellCore - use MOD cause for non-vanilla dimensions to prevent nether portal creation (#201)
++            TeleportCause cause;
++            if (this.dimension == 1 || p_71027_1_ == 1)
++            {
++                cause = TeleportCause.END_PORTAL;
++            }
++            else if (p_71027_1_ == -1 || this.dimension == -1)
++            {
++                cause = TeleportCause.NETHER_PORTAL;
++            }
++            else
++            {
++                cause = TeleportCause.MOD;
++            }
 +            this.mcServer.getConfigurationManager().transferPlayerToDimension(this, p_71027_1_, cause); // Cauldron
 +            // CraftBukkit end
              this.lastExperience = -1;
