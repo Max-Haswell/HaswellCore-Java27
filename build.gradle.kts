@@ -77,7 +77,7 @@ extensions.configure<ExtraPropertiesExtension>("ext") {
 
 group = "io.github.cruciblemc"
 
-val haswellCoreVersion = "5.4" // TODO: Not hardcode
+val haswellCoreVersion = extra["haswellCoreVersion"].toString()
 version = if (gitInfo("branch") != "master") {
     "${extra["mcVersion"]}-${gitInfo("branch")}-${gitInfo("hash")}"
 } else {

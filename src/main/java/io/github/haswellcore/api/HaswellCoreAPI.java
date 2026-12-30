@@ -35,8 +35,6 @@ public final class HaswellCoreAPI {
         return HaswellCore_JsonToNBT.getTagFromJson(tagString);
     }
 
-    // TODO: Actually put the forge bukkit api to work later on
-
     /**
      * WIP, injects a mod defined plugin into the plugin manager.
      * @param plugin mod plugin.

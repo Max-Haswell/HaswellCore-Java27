@@ -41,7 +41,9 @@ public class Set implements Converter {
 
         try {
             newList = (java.util.Set<Object>) type.newInstance();
-        } catch (Exception e) { }
+        } catch (Exception e) {
+            System.err.println("[HaswellCore] Failed to instantiate Set converter: " + e.getMessage());
+        }
 
         if (genericType != null && genericType.getActualTypeArguments()[0] instanceof Class) {
             Converter converter = internalConverter.getConverter((Class) genericType.getActualTypeArguments()[0]);

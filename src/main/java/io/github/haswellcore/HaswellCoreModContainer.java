@@ -49,7 +49,7 @@ public class HaswellCoreModContainer extends DummyModContainer implements Plugin
         meta.modId = "HaswellCore";
         meta.name = "HaswellCore Server";
         meta.version = HaswellCoreMetadata.HASWELLCORE_VERSION;
-        meta.credits = "TODO: Add credits";
+        meta.credits = "HaswellCore team, based on Crucible and Thermos";
         meta.authorList = Arrays.asList("juanmuscaria", "brunoxkk0", "evernife");
         meta.description = "Pure black magic and gambiarras!";
         meta.url = "https://github.com/HaswellCoreMC/HaswellCore";

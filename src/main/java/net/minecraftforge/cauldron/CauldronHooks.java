@@ -60,14 +60,6 @@ public class CauldronHooks {
         }
     }
 
-//TODO-haswellcore: possible code removal
-//    public static void logEntityDeath(Entity entity) {
-//        if (HaswellCoreConfigs.configs.cauldron_logging_entityDeath) {
-//            logInfo("Dim: {0} setDead(): {1}", entity.worldObj.provider.dimensionId, entity);
-//            logStack();
-//        }
-//    }
-
     public static void logEntityDespawn(Entity entity, String reason) {
         if (HaswellCoreConfigs.configs.cauldron_logging_entityDespawn) {
             logInfo("Dim: {0} Despawning ({1}): {2}", entity.worldObj.provider.dimensionId, reason, entity);
