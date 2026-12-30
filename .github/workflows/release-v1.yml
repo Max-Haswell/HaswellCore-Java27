@@ -45,7 +45,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        ERRORS=$(grep -iE 'error|exception|cannot|what|\.java:' /tmp/build.log 2>/dev/null | tail -c 20000)
+        ERRORS=$(grep -iE 'error|exception|cannot|what|\.java:|symbol:|location:' /tmp/build.log 2>/dev/null | tail -c 20000)
         if [ -z "$ERRORS" ]; then
           ERRORS="(no error lines found in build.log)"
           tail -c 8000 /tmp/build.log 2>/dev/null
