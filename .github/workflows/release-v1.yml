@@ -178,6 +178,7 @@ jobs:
           ["Remove invalid func_77890_a (#516)"]="Убрать недействительный вызов func_77890_a; vanilla-логика приема пищи обрабатывает #516 через Forge-хуки"
           ["Add RUS_SUBJ for batch-2"]="Добавить записи RUS_SUBJ для коммитов батч-2; точные русские описания в релизе"
           ["Add RUS_SUBJ for batch-3"]="Добавить записи RUS_SUBJ для коммитов батч-3; точные русские описания в релизе"
+          ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
           echo "## Внесённые изменения"
