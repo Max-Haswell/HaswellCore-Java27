@@ -428,6 +428,15 @@
 +        	this.keptInventory = true;
 +        }
 +        this.closeScreen();
++        // HaswellCore - save player NBT data (modded playerdata like Galacticraft schematics)
++        // before the player is removed from the world (#413)
++        try {
++            net.minecraft.nbt.NBTTagCompound playerData = new net.minecraft.nbt.NBTTagCompound();
++            this.writeToNBT(playerData);
++            this.mcServer.getConfigurationManager().writePlayerData(this);
++        } catch (Exception e) {
++            // Ignore save errors during death processing
++        }
 +        // CraftBukkit end
 +        // CraftBukkit - Get our scores instead
 +        Collection<Score> collection = this.worldObj.getServer().getScoreboardManager().getScoreboardScores(IScoreObjectiveCriteria.deathCount, this.getCommandSenderName(), new java.util.ArrayList<Score>());

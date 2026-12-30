@@ -41,9 +41,8 @@
      public void processServerQuery(C00PacketServerQuery p_147312_1_)
      {
 -        this.field_147313_b.scheduleOutboundPacket(new S00PacketServerInfo(this.field_147314_a.func_147134_at()), new GenericFutureListener[0]);
-+
-+        this.field_147313_b.scheduleOutboundPacket(new S00PacketServerInfo(this.field_147314_a.func_147134_at()));
-+
++        // HaswellCore - send only ONE server-info packet, after the ping event (#518):
++        // the vanilla packet sent before the event caused EssentialsX to log spam.
 +        if (state != WAITING) {
 +            this.field_147313_b.closeChannel(null);
 +            return;

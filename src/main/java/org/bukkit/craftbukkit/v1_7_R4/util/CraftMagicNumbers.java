@@ -137,4 +137,42 @@ public final class CraftMagicNumbers implements UnsafeValues {
         return HaswellCoreConfigs.configs.timings_serverName; //HaswellCore
     }
     // Paper end
+
+    // HaswellCore start - Material names/IDs for modded items (#314)
+    /**
+     * Gets the numeric ID for an item, or -1 if not found.
+     * Enables the "Instant Removal" feature to target items by ID, including modded items.
+     *
+     * @param item the NMS item
+     * @return the item ID, or -1
+     */
+    public static int getItemId(net.minecraft.item.Item item) {
+        if (item == null) return -1;
+        return net.minecraft.item.Item.getIdFromItem(item);
+    }
+
+    /**
+     * Gets the numeric ID for a block, or -1 if not found.
+     *
+     * @param block the NMS block
+     * @return the block ID, or -1
+     */
+    public static int getBlockId(net.minecraft.block.Block block) {
+        if (block == null) return -1;
+        return net.minecraft.block.Block.getIdFromBlock(block);
+    }
+
+    /**
+     * Gets the Bukkit Material for an NMS item, including modded items where possible.
+     * Returns Material.AIR if the item has no Bukkit material mapping.
+     *
+     * @param item the NMS item
+     * @return the Bukkit Material, or Material.AIR
+     */
+    public static Material getMaterialForItem(net.minecraft.item.Item item) {
+        if (item == null) return Material.AIR;
+        Material material = getMaterial(item);
+        return material != null ? material : Material.AIR;
+    }
+    // HaswellCore end
 }

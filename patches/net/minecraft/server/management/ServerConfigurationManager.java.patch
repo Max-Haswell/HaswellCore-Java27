@@ -732,7 +732,17 @@
 +        	entityplayermp1.activePotionsMap.putAll(par1EntityPlayerMP.activePotionsMap);
 +        	entityplayermp1.setScore(par1EntityPlayerMP.getScore());*/        	
 +        }
-+        else entityplayermp1.clonePlayer(par1EntityPlayerMP, returnFromEnd);        
++        else entityplayermp1.clonePlayer(par1EntityPlayerMP, returnFromEnd);
++        // HaswellCore - fix item duplication on respawn with keepInventory (#451, #255):
++        // when keepInventory=true the old player's inventory is preserved on death,
++        // and clonePlayer copies it to the new player. Clear the old player's inventory
++        // after cloning so items don't exist in both players simultaneously.
++        if (par1EntityPlayerMP.keptInventory)
++        {
++            par1EntityPlayerMP.inventory.mainInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.mainInventory.length];
++            par1EntityPlayerMP.inventory.armorInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.armorInventory.length];
++            par1EntityPlayerMP.inventory.craftInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.craftInventory.length];
++        }
 +        
 +        if(cp != null){
 +        	try { cp.enderChest.inventory = entityplayermp1.getInventoryEnderChest(); } catch(Exception e) {cp.enderChest = new CraftInventory(entityplayermp1.getInventoryEnderChest());}

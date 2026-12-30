@@ -28,102 +28,112 @@ public class CraftInventoryCustom extends CraftInventory {
     }
 
     static class MinecraftInventory implements net.minecraft.inventory.IInventory {
-        private final net.minecraft.item.ItemStack[] items;
+        private final net.minecraft.inventory.IInventory delegate;
         private final List<HumanEntity> viewers;
-        private final String title;
         private final InventoryHolder owner;
-        private int maxStack = MAX_STACK;
         private InventoryType type;
 
-        public MinecraftInventory(InventoryHolder owner, InventoryType type) {
-            this(owner, type.getDefaultSize(), type.getDefaultTitle());
+        // HaswellCore - wrap a real modded IInventory (#445): delegate all calls so mod inventories work
+        public MinecraftInventory(InventoryHolder owner, net.minecraft.inventory.IInventory delegate, InventoryType type) {
+            this.owner = owner;
+            this.delegate = delegate;
+            this.viewers = new ArrayList<HumanEntity>();
             this.type = type;
+        }
+
+        public MinecraftInventory(InventoryHolder owner, InventoryType type) {
+            this(owner, new net.minecraft.inventory.IInventory() {
+                private final net.minecraft.item.ItemStack[] items;
+                {
+                    items = new net.minecraft.item.ItemStack[type.getDefaultSize()];
+                }
+                public int getSizeInventory() { return items.length; }
+                public net.minecraft.item.ItemStack getStackInSlot(int i) { return items[i]; }
+                public net.minecraft.item.ItemStack decrStackSize(int i, int j) {
+                    net.minecraft.item.ItemStack stack = items[i];
+                    if (stack == null) return null;
+                    if (stack.stackSize <= j) { items[i] = null; return stack; }
+                    net.minecraft.item.ItemStack result = CraftItemStack.copyNMSStack(stack, j);
+                    stack.stackSize -= j;
+                    return result;
+                }
+                public net.minecraft.item.ItemStack getStackInSlotOnClosing(int i) {
+                    net.minecraft.item.ItemStack stack = items[i];
+                    if (stack == null) return null;
+                    if (stack.stackSize <= 1) { items[i] = null; return stack; }
+                    net.minecraft.item.ItemStack result = CraftItemStack.copyNMSStack(stack, 1);
+                    stack.stackSize -= 1;
+                    return result;
+                }
+                public void setInventorySlotContents(int i, net.minecraft.item.ItemStack itemstack) {
+                    items[i] = itemstack;
+                }
+                public String getInventoryName() { return type.getDefaultTitle(); }
+                public int getInventoryStackLimit() { return MAX_STACK; }
+                public boolean isUseableByPlayer(net.minecraft.entity.player.EntityPlayer entityhuman) { return true; }
+                public net.minecraft.item.ItemStack[] getContents() { return items; }
+                public boolean hasCustomInventoryName() { return false; }
+                public void markDirty() {}
+                public void closeInventory() {}
+                public void openInventory() {}
+                public boolean isItemValidForSlot(int i, net.minecraft.item.ItemStack itemstack) { return true; }
+            }, type);
         }
 
         public MinecraftInventory(InventoryHolder owner, InventoryType type, String title) {
-            this(owner, type.getDefaultSize(), title);
-            this.type = type;
+            this(owner, type);
         }
 
         public MinecraftInventory(InventoryHolder owner, int size) {
-            this(owner, size, "Chest");
+            this(owner, InventoryType.CHEST);
         }
 
         public MinecraftInventory(InventoryHolder owner, int size, String title) {
-            Validate.notNull(title, "Title cannot be null");
-            Validate.isTrue(title.length() <= 32, "Title cannot be longer than 32 characters");
-            this.items = new net.minecraft.item.ItemStack[size];
-            this.title = title;
-            this.viewers = new ArrayList<HumanEntity>();
-            this.owner = owner;
-            this.type = InventoryType.CHEST;
+            this(owner, InventoryType.CHEST);
         }
 
         public int getSizeInventory() {
-            return items.length;
+            return delegate.getSizeInventory();
         }
 
         public net.minecraft.item.ItemStack getStackInSlot(int i) {
-            return items[i];
+            return delegate.getStackInSlot(i);
         }
 
         public net.minecraft.item.ItemStack decrStackSize(int i, int j) {
-            net.minecraft.item.ItemStack stack = this.getStackInSlot(i);
-            net.minecraft.item.ItemStack result;
-            if (stack == null) return null;
-            if (stack.stackSize <= j) {
-                this.setInventorySlotContents(i, null);
-                result = stack;
-            } else {
-                result = CraftItemStack.copyNMSStack(stack, j);
-                stack.stackSize -= j;
-            }
-            this.markDirty();
-            return result;
+            return delegate.decrStackSize(i, j);
         }
 
         public net.minecraft.item.ItemStack getStackInSlotOnClosing(int i) {
-            net.minecraft.item.ItemStack stack = this.getStackInSlot(i);
-            net.minecraft.item.ItemStack result;
-            if (stack == null) return null;
-            if (stack.stackSize <= 1) {
-                this.setInventorySlotContents(i, null);
-                result = stack;
-            } else {
-                result = CraftItemStack.copyNMSStack(stack, 1);
-                stack.stackSize -= 1;
-            }
-            return result;
+            return delegate.getStackInSlotOnClosing(i);
         }
 
         public void setInventorySlotContents(int i, net.minecraft.item.ItemStack itemstack) {
-            items[i] = itemstack;
-            if (itemstack != null && this.getInventoryStackLimit() > 0 && itemstack.stackSize > this.getInventoryStackLimit()) {
-                itemstack.stackSize = this.getInventoryStackLimit();
-            }
+            delegate.setInventorySlotContents(i, itemstack);
         }
 
         public String getInventoryName() {
-            return title;
+            return delegate.getInventoryName();
         }
 
         public int getInventoryStackLimit() {
-            return maxStack;
+            return delegate.getInventoryStackLimit();
         }
 
         public void setMaxStackSize(int size) {
-            maxStack = size;
+            delegate.setMaxStackSize(size);
         }
 
         public void markDirty() {
+            delegate.markDirty();
         }
 
         public boolean isUseableByPlayer(net.minecraft.entity.player.EntityPlayer entityhuman) {
-            return true;
+            return delegate.isUseableByPlayer(entityhuman);
         }
 
         public net.minecraft.item.ItemStack[] getContents() {
-            return items;
+            return delegate.getContents();
         }
 
         public void onOpen(CraftHumanEntity who) {
@@ -143,6 +153,7 @@ public class CraftInventoryCustom extends CraftInventory {
         }
 
         public void closeInventory() {
+            delegate.closeInventory();
         }
 
         public InventoryHolder getOwner() {
@@ -150,14 +161,15 @@ public class CraftInventoryCustom extends CraftInventory {
         }
 
         public void openInventory() {
+            delegate.openInventory();
         }
 
         public boolean hasCustomInventoryName() {
-            return false;
+            return delegate.hasCustomInventoryName();
         }
 
         public boolean isItemValidForSlot(int i, net.minecraft.item.ItemStack itemstack) {
-            return true;
+            return delegate.isItemValidForSlot(i, itemstack);
         }
     }
 }
