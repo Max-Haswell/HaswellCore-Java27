@@ -27,11 +27,10 @@
  
      private static Status status = PENDING;
      private static String target = null;
-@@ -77,72 +69,3 @@
-     }
+@@ -78,71 +70,6 @@
  
--    public static void startVersionCheck()
--    {
+     public static void startVersionCheck()
+     {
 -        new Thread("Forge Version Check")
 -        {
 -            @SuppressWarnings("unchecked")
@@ -98,6 +97,6 @@
 -                }
 -            }
 -        }.start();
--    }
++        status = UP_TO_DATE; // HaswellCore - auto-update check removed
+     }
  }
- 
