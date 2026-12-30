@@ -27,7 +27,7 @@
  
      private static Status status = PENDING;
      private static String target = null;
-@@ -77,72 +61,3 @@
+@@ -77,72 +69,3 @@
      }
  
 -    public static void startVersionCheck()
