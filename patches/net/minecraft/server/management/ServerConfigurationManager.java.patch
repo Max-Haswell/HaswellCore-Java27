@@ -890,8 +890,15 @@
 +        par1EntityPlayerMP.dimension = targetDimension;
 +        par1EntityPlayerMP.playerNetServerHandler.sendPacket(new S07PacketRespawn(par1EntityPlayerMP.dimension, par1EntityPlayerMP.worldObj.difficultySetting,
 +                par1EntityPlayerMP.worldObj.getWorldInfo().getTerrainType(), par1EntityPlayerMP.theItemInWorldManager.getGameType()));
++        // HaswellCore - preserve experience levels when teleporting through portals (#273)
++        double savedExp = par1EntityPlayerMP.experience;
++        int savedTotalExp = par1EntityPlayerMP.experienceTotal;
++        int savedLevel = par1EntityPlayerMP.experienceLevel;
 +        fromWorld.removePlayerEntityDangerously(par1EntityPlayerMP);
 +        par1EntityPlayerMP.isDead = false;
++        par1EntityPlayerMP.experience = savedExp;
++        par1EntityPlayerMP.experienceTotal = savedTotalExp;
++        par1EntityPlayerMP.experienceLevel = savedLevel;
 +        this.transferEntityToWorld(par1EntityPlayerMP, fromWorld.provider.dimensionId, fromWorld, exitWorld, teleporter);
 +        this.func_72375_a(par1EntityPlayerMP, fromWorld);
 +        par1EntityPlayerMP.playerNetServerHandler.setPlayerLocation(par1EntityPlayerMP.posX, par1EntityPlayerMP.posY, par1EntityPlayerMP.posZ,
