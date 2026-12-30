@@ -101,7 +101,7 @@
              int i = this.itemInUse.stackSize;
 +            // HaswellCore - only process food consumption when eating is actually complete
 +            // so mods that change eating speed (e.g. Hunger Overhaul) work correctly (#516)
-+            if (this.itemInUseCount < this.itemInUse.getMaxItemUseDuration(this))
++            if (this.itemInUseCount < this.itemInUse.func_77890_a(this))
 +            {
 +                return;
 +            }
