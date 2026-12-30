@@ -195,6 +195,7 @@ jobs:
           ["Remove startVersionCheck from ForgeVersion patch; fix build"]="Убрать startVersionCheck из patch ForgeVersion; исправить сборку"
           ["Remove Forge auto-update check and disableVersionCheck config"]="Убрать автопроверку обновлений Forge и параметр disableVersionCheck из конфига"
           ["Fix Java 27 compatibility: remove removed JVM flags, add missing add-opens"]="Исправить совместимость с Java 27: убрать удалённые JVM-флаги, добавить нужные add-opens"
+          ["Fix audit bugs: dup addAll, forgeRevision parse, NPE, stale Java msg, div-by-zero, deprecated ctors"]="Исправить ошибки аудита: дубликаты в addAll, разбор forgeRevision, NPE, уставшее сообщение о Java, деление на ноль, уставшие конструкторы"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
