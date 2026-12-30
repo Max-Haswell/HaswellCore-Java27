@@ -30,12 +30,17 @@ jobs:
       run: ./gradlew --version
 
     - name: Setup Crucible
-      run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
+      run: |
+        set +e
+        ./gradlew cleanCache clean setupCrucible --refresh-dependencies 2>&1 | tee /tmp/build.log
+        rc=${PIPESTATUS[0]}
+        set -e
+        exit $rc
 
     - name: Build Crucible distribution packages
       run: |
         set +e
-        ./gradlew buildPackages 2>&1 | tee /tmp/build.log
+        ./gradlew buildPackages 2>&1 | tee -a /tmp/build.log
         rc=${PIPESTATUS[0]}
         set -e
         exit $rc
