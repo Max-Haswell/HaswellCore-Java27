@@ -24,16 +24,31 @@ jobs:
       with:
         fetch-depth: 0
 
+    - name: Skip release when there are no new commits
+      id: skip
+      run: |
+        # Do not create a duplicate release when HEAD already sits on the newest vN tag.
+        # Repeated runs (push + workflow_dispatch) on unchanged code would otherwise
+        # produce identical vN+1/vN+2 releases with the same "Описание изменений".
+        latest_tag=$(git tag -l 'v*' | sort -V | tail -1)
+        if [ -n "$latest_tag" ] && [ "$(git rev-parse "${latest_tag}^{commit}")" = "$(git rev-parse HEAD)" ]; then
+          echo "HEAD is already on ${latest_tag}: no new commits, skipping release creation."
+          echo "skip=true" >> $GITHUB_OUTPUT
+        fi
+
     - name: Set up JDK 8
+      if: steps.skip.outputs.skip != 'true'
       uses: actions/setup-java@v5
       with:
         java-version: '8'
         distribution: 'temurin'
 
     - name: Show Gradle version
+      if: steps.skip.outputs.skip != 'true'
       run: ./gradlew --version
 
     - name: Setup Crucible
+      if: steps.skip.outputs.skip != 'true'
       run: |
         set +e
         ./gradlew cleanCache clean setupCrucible --refresh-dependencies 2>&1 | tee /tmp/build.log
@@ -42,6 +57,7 @@ jobs:
         exit $rc
 
     - name: Build Crucible distribution packages
+      if: steps.skip.outputs.skip != 'true'
       run: |
         set +e
         ./gradlew buildPackages 2>&1 | tee -a /tmp/build.log
@@ -74,6 +90,7 @@ jobs:
         retention-days: 7
 
     - name: Compute next version
+      if: steps.skip.outputs.skip != 'true'
       id: version
       run: |
         # Auto-increment the release version from the highest existing vN tag.
@@ -90,6 +107,7 @@ jobs:
         echo "Next release will be v${next} (latest tag: v${max})"
 
     - name: Generate release notes
+      if: steps.skip.outputs.skip != 'true'
       id: notes
       run: |
         v="${{ steps.version.outputs.version }}"
@@ -243,6 +261,7 @@ jobs:
         cat release_notes.md
 
     - name: Rename JAR and libraries archive with release version
+      if: steps.skip.outputs.skip != 'true'
       run: |
         v="${{ steps.version.outputs.version }}"
         # The version string carries the branch name, which contains '/' and can make
@@ -261,6 +280,7 @@ jobs:
         ls -la build/distributions/
 
     - name: Create GitHub release
+      if: steps.skip.outputs.skip != 'true'
       uses: softprops/action-gh-release@v1
       with:
         tag_name: ${{ steps.version.outputs.tag }}
