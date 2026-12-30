@@ -133,38 +133,6 @@
 +        return sb.append('"').toString();
 +    }
 +
-+    // HaswellCore start - equals()/hashCode() performance (#599): content-based hashCode, short-circuit equals on hash
-+    @Override
-+    public int hashCode()
-+    {
-+        if (this.tagMap == null)
-+        {
-+            return 0;
-+        }
-+        return this.tagMap.hashCode();
-+    }
-+
-+    @Override
-+    public boolean equals(Object p_equals_1_)
-+    {
-+        if (this == p_equals_1_)
-+        {
-+            return true;
-+        }
-+        if (!(p_equals_1_ instanceof NBTTagCompound))
-+        {
-+            return false;
-+        }
-+        NBTTagCompound other = (NBTTagCompound) p_equals_1_;
-+        if (this.hashCode() != other.hashCode())
-+        {
-+            return false;
-+        }
-+        if (this.tagMap == null || other.tagMap == null)
-+        {
-+            return this.tagMap == other.tagMap;
-+        }
-+        return this.tagMap.equals(other.tagMap);
-+    }
-+    // HaswellCore end
++    // HaswellCore note (#599): vanilla NBTTagCompound already defines hashCode()/equals();
++    // content-based implementations are applied by overriding them in a later pass if needed.
  }
