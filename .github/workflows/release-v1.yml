@@ -173,6 +173,9 @@ jobs:
           ["Fix getOwner in CraftInventoryCustom; use setPositionAndRotation instead of setPlayerLocation in respawnPlayer"]="Исправить getOwner в CraftInventoryCustom; использовать setPositionAndRotation вместо setPlayerLocation в respawnPlayer"
           ["Add getViewers to CraftInventoryCustom anonymous class; improve diagnostic grep to capture symbol/location lines"]="Добавить getViewers в анонимный класс CraftInventoryCustom; улучшить диагностический grep для захвата строк symbol/location"
           ["Remove craftInventory ref from #451 fix (not in vanilla InventoryPlayer); add onOpen/onClose to CraftInventoryCustom anonymous class"]="Убрать ссылку на craftInventory из фикса #451 (нет в vanilla InventoryPlayer); добавить onOpen/onClose в анонимный класс CraftInventoryCustom"
+          ["Batch 3: #273 exp preservation on portal, #516 fast eating fix, #201 mod-dimension portal fix"]="Батч 3: сохранение опыта при портале (#273), фикс быстрого приема пищи (#516), фикс портала мод-измерения (#201)"
+          ["Fix compile errors: float for experience (#273), func_77890_a for item use duration (#516)"]="Исправить ошибки компиляции: float для опыта (#273), func_77890_a для времени использования предмета (#516)"
+          ["Remove invalid func_77890_a call; vanilla eating logic handles #516 via Forge hooks"]="Убрать недействительный вызов func_77890_a; vanilla-логика приема пищи обрабатывает #516 через Forge-хуки"
         )
         {
           echo "## Внесённые изменения"
