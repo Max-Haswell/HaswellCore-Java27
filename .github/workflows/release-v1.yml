@@ -42,6 +42,8 @@ jobs:
 
     - name: Diagnose build failure
       if: failure()
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         ERRORS=$(grep -iE 'error|exception|cannot|what|\.java:' /tmp/build.log 2>/dev/null | tail -c 20000)
         if [ -z "$ERRORS" ]; then
