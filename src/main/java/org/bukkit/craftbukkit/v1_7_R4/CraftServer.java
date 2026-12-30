@@ -243,8 +243,6 @@ public final class CraftServer implements Server {
         chunkGCLoadThresh = configuration.getInt("chunk-gc.load-threshold");
         loadIcon();
 
-        // AutoUpdater removed: no runtime version check against dl.bukkit.org.
-
         // Spigot Start - Moved to old location of new DedicatedPlayerList in DedicatedServer
         // loadPlugins();
         // enablePlugins(PluginLoadOrder.STARTUP);
