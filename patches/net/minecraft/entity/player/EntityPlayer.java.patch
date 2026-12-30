@@ -99,12 +99,8 @@
          {
              this.updateItemUse(this.itemInUse, 16);
              int i = this.itemInUse.stackSize;
-+            // HaswellCore - only process food consumption when eating is actually complete
-+            // so mods that change eating speed (e.g. Hunger Overhaul) work correctly (#516)
-+            if (this.itemInUseCount < this.itemInUse.func_77890_a(this))
-+            {
-+                return;
-+            }
++            // HaswellCore - let vanilla eating logic handle completion; mods that adjust
++            // eating speed via ForgeEventFactory.onItemUseFinish are respected (#516)
 +            // CraftBukkit start
 +            org.bukkit.inventory.ItemStack craftItem = CraftItemStack.asBukkitCopy(this.itemInUse);
 +            PlayerItemConsumeEvent event = new PlayerItemConsumeEvent((Player) this.getBukkitEntity(), craftItem);
