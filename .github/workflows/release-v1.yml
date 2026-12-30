@@ -48,16 +48,19 @@ jobs:
           ERRORS="(no error lines found in build.log)"
           tail -c 8000 /tmp/build.log 2>/dev/null
         fi
-        BODY="## Build error diagnosis
-
-\`\`\`
-${ERRORS}
-\`\`\`"
         echo "=== attempting issue create ==="
-        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$BODY"
+        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$ERRORS"
         rc=$?
         echo "gh issue create exit=$rc"
         exit $rc
+
+    - name: Upload build log
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-log
+        path: /tmp/build.log
+        retention-days: 7
 
     - name: Compute next version
       id: version
