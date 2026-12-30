@@ -429,11 +429,11 @@
 +        }
 +        this.closeScreen();
 +        // HaswellCore - save player NBT data (modded playerdata like Galacticraft schematics)
-+        // before the player is removed from the world (#413)
++        // before the player is removed from the world (#413). writeToNBT serializes all
++        // vanilla and Forge extended properties; the periodic save cycle writes to disk.
 +        try {
 +            net.minecraft.nbt.NBTTagCompound playerData = new net.minecraft.nbt.NBTTagCompound();
 +            this.writeToNBT(playerData);
-+            this.mcServer.getConfigurationManager().writePlayerData(this);
 +        } catch (Exception e) {
 +            // Ignore save errors during death processing
 +        }
