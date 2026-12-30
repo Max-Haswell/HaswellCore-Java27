@@ -229,6 +229,7 @@ jobs:
           ["Update SpecialSource and argo to latest versions"]="Обновить SpecialSource и argo до последних версий"
           ["Revert argo to 2.25 for JsonRootNode compatibility"]="Откатить argo до 2.25 из-за совместимости JsonRootNode"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
+          ["Vendor Pack200 into own package for Java 27"]="Вендорить Pack200 в собственный пакет для Java 27"
         )
         {
           echo "## Внесённые изменения"
