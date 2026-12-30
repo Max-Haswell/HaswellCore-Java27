@@ -78,6 +78,7 @@ public class CraftInventoryCustom extends CraftInventory {
                 public void openInventory() {}
                 public boolean isItemValidForSlot(int i, net.minecraft.item.ItemStack itemstack) { return true; }
                 public void setMaxStackSize(int size) { }
+                public InventoryHolder getOwner() { return owner; }
             }, type);
         }
 
