@@ -57,6 +57,18 @@ public class HaswellCoreServerMainHook {
         }
 
         System.out.println("[HaswellCore] Library auto-download removed; booting the server");
+
+        // HaswellCore - ensure UTF-8 console output for non-Latin characters (#562, #568)
+        try {
+            // Re-wrap stdout/stderr with UTF-8 encoding so Russian text displays correctly
+            System.setOut(new PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"));
+            System.setErr(new PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.err), true, "UTF-8"));
+        } catch (java.io.UnsupportedEncodingException e) {
+            // UTF-8 should always be available; fall through to original streams
+        }
+        // Set file.encoding and sun.jnu.encoding to UTF-8 for consistent charset handling
+        System.setProperty("file.encoding", "UTF-8");
+        System.setProperty("sun.jnu.encoding", "UTF-8");
     }
 
 
