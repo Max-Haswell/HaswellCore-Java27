@@ -741,7 +741,6 @@
 +        {
 +            par1EntityPlayerMP.inventory.mainInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.mainInventory.length];
 +            par1EntityPlayerMP.inventory.armorInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.armorInventory.length];
-+            par1EntityPlayerMP.inventory.craftInventory = new net.minecraft.item.ItemStack[par1EntityPlayerMP.inventory.craftInventory.length];
 +        }
 +        
 +        if(cp != null){

@@ -80,6 +80,8 @@ public class CraftInventoryCustom extends CraftInventory {
                 public void setMaxStackSize(int size) { }
                 public InventoryHolder getOwner() { return owner; }
                 public java.util.List<HumanEntity> getViewers() { return new java.util.ArrayList<HumanEntity>(); }
+                public void onOpen(CraftHumanEntity who) { }
+                public void onClose(CraftHumanEntity who) { }
             }, type);
         }
 
