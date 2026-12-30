@@ -43,19 +43,11 @@ jobs:
     - name: Diagnose build failure
       if: failure()
       run: |
-        {
-          echo "## Build error diagnosis"
-          echo ""
-          echo '```'
-          if [ -f /tmp/build.log ]; then
-            grep -iE 'error|exception|cannot|what|\.java:' /tmp/build.log | tail -c 20000
-          else
-            echo "no build.log captured"
-          fi
-          echo '```'
-        } > /tmp/diag.txt
-        BODY=$(cat /tmp/diag.txt)
-        gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$(head -c 25000 <<< "$BODY")" 2>&1 || echo "gh issue create exit=$?"
+        ERRORS=$(grep -iE 'error|exception|cannot|what|\.java:' /tmp/build.log 2>/dev/null | tail -c 20000)
+        BODY="## Build error diagnosis\n\n\`\`\`\n${ERRORS}\n\`\`\`"
+        echo "$BODY" > /tmp/diag.json
+        python3 -c "import json; print(json.dumps({'title':'Build error diagnosis ${{ github.run_id }}','body':open('/tmp/diag.json').read()}))" > /tmp/diag_payload.json
+        gh api repos/Max-Haswell/HaswellCore-Java27/issues --input /tmp/diag_payload.json 2>&1 || echo "gh api exit=$?"
 
     - name: Compute next version
       id: version

@@ -90,14 +90,6 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         }
 
         @Override
-        public void playEffect(Location loc, Effect effect, int data) {
-            if (getHandle().playerNetServerHandler == null) return;
-            int packetData = effect.getId();
-            S28PacketEffect packet = new S28PacketEffect(packetData, loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), data, false);
-            getHandle().playerNetServerHandler.sendPacket(packet);
-        }
-
-        @Override
         public String getLocale() {
             return getHandle().translator;
         }
