@@ -183,6 +183,13 @@ jobs:
           ["Remove invalid func_77890_a (#516)"]="Убрать недействительный вызов func_77890_a; vanilla-логика приема пищи обрабатывает #516 через Forge-хуки"
           ["Add RUS_SUBJ for batch-2"]="Добавить записи RUS_SUBJ для коммитов батч-2; точные русские описания в релизе"
           ["Add RUS_SUBJ for batch-3"]="Добавить записи RUS_SUBJ для коммитов батч-3; точные русские описания в релизе"
+          ["Restore no-op startVersionCheck in patch; remove call from ForgeModContainer"]="Восстановить no-op startVersionCheck в patch; убрать вызов из ForgeModContainer"
+          ["Capture setup step output in build.log for diagnostics"]="Фиксировать вывод setup-шага в build.log для диагностики"
+          ["Fix hunk 3 line offset in ForgeVersion patch"]="Исправить смещение строк в hunk 3 patch ForgeVersion"
+          ["Fix ForgeVersion patch: remove startVersionCheck method entirely"]="Исправить patch ForgeVersion: полностью удалить метод startVersionCheck"
+          ["Fix patch: remove startVersionCheck via patch hunk; revert source to base"]="Исправить patch: удалить startVersionCheck через hunk; вернуть исходник в base-состояние"
+          ["Remove startVersionCheck from ForgeVersion patch; fix build"]="Убрать startVersionCheck из patch ForgeVersion; исправить сборку"
+          ["Remove Forge auto-update check and disableVersionCheck config"]="Убрать автопроверку обновлений Forge и параметр disableVersionCheck из конфига"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
