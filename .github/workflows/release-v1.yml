@@ -221,6 +221,8 @@ jobs:
           ["Fix HashedArrayList addAll compile errors"]="Исправить ошибки компиляции в HashedArrayList.addAll"
           ["Add RUS_SUBJ for HashedArrayList fix"]="Добавить русские описания для исправления HashedArrayList"
           ["Add RUS_SUBJ for audit bug fixes"]="Добавить русские описания для исправлений аудита"
+          ["Add RUS_SUBJ for workflow commits and concurrency guard"]="Добавить русские описания для workflow-коммитов и защиту от параллельных запусков"
+          ["Skip duplicate releases when HEAD is already tagged"]="Пропускать дублирующие релизы, если HEAD уже стоит на последнем тэге"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
