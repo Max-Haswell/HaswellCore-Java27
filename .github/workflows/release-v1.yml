@@ -226,6 +226,8 @@ jobs:
           ["Update libraries to latest compatible versions"]="Обновить библиотеки до последних совместимых версий"
           ["Revert snakeyaml to 1.33 for Bukkit API compatibility"]="Вернуть snakeyaml на 1.33 для совместимости API Bukkit"
           ["Add RUS_SUBJ for library updates"]="Добавить русские описания для обновления библиотек"
+          ["Update SpecialSource and argo to latest versions"]="Обновить SpecialSource и argo до последних версий"
+          ["Revert argo to 2.25 for JsonRootNode compatibility"]="Откатить argo до 2.25 из-за совместимости JsonRootNode"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
