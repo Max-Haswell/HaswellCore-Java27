@@ -1,5 +1,3 @@
---illegal-access=warn
--Djava.security.manager=allow
 -Dfile.encoding=UTF-8
 -Dhaswellcore.weAreJava9=true
 --add-opens
@@ -14,6 +12,8 @@ java.base/java.io=ALL-UNNAMED
 java.base/java.lang=ALL-UNNAMED
 --add-opens
 java.base/java.lang.reflect=ALL-UNNAMED
+--add-opens
+java.base/java.lang.invoke=ALL-UNNAMED
 --add-opens
 java.base/java.text=ALL-UNNAMED
 --add-opens
@@ -30,9 +30,6 @@ java.desktop/sun.awt=ALL-UNNAMED
 java.desktop/sun.awt.image=ALL-UNNAMED
 --add-opens
 java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED
---add-modules jdk.dynalink
---add-opens
-jdk.dynalink/jdk.dynalink.beans=ALL-UNNAMED
 --add-modules java.sql.rowset
 --add-opens
 java.sql.rowset/javax.sql.rowset.serial=ALL-UNNAMED

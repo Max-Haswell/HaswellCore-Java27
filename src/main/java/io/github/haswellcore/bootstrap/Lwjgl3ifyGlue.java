@@ -80,7 +80,8 @@ public class Lwjgl3ifyGlue {
         System.out.println("[HaswellCore] Do not report issues to upstream. All issues with newer Java version must be reported to HaswellCore's issue tracker instead.");
 
         if (!Boolean.getBoolean("lwjgl3ify.skipjavacheck")) {
-            if (specVer.equals("17")) {
+            // Check for minimum Java 17.0.6 on Java 17+ (lwjgl3ify requires it)
+            if (!specVer.equals("1.8")) {
                 try {
                     final Class<?> cRuntime = Class.forName("java.lang.Runtime");
                     final Class<?> cRuntimeVersion = Class.forName("java.lang.Runtime$Version");
@@ -98,7 +99,7 @@ public class Lwjgl3ifyGlue {
                     final int cmpResult = (int) mVersionCompareTo.invoke(runtimeVersion, ver17_0_6);
                     if (cmpResult < 0) {
                         System.err.println("=================================================================");
-                        System.err.println("Upgrade your Java 17 install to Java 17.0.6 for lwjgl3ify to work");
+                        System.err.println("Upgrade your Java install to at least Java 17.0.6 for lwjgl3ify to work");
                         System.err.println("Your Java version is: " + runtimeVersion);
                         System.err.println("=================================================================");
                         System.exit(1);
