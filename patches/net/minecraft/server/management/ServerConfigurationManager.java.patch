@@ -706,7 +706,7 @@
 +        
 +        chunkcoordinates1 = targetWorld.getSpawnPoint(); // Real target, forge line 476
 +        //Aligns with Forge's setPlayerLocation, but avoids calling Bukkit Teleport Event
-+        entityplayermp1.playerNetServerHandler.teleport(new Location(targetWorld.getWorld(), entityplayermp1.posX, entityplayermp1.posY, entityplayermp1.posZ, entityplayermp1.rotationYaw, entityplayermp1.rotationPitch));
++        entityplayermp1.playerNetServerHandler.setPlayerLocation(entityplayermp1.posX, entityplayermp1.posY, entityplayermp1.posZ, entityplayermp1.rotationYaw, entityplayermp1.rotationPitch);
 +        entityplayermp1.setSneaking(false); // Um ok? just in case
 +
 +        if(!isdeath) // Thermos move data - cloning down here so properties are retained correctly
