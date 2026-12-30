@@ -223,6 +223,7 @@ jobs:
           ["Add RUS_SUBJ for audit bug fixes"]="Добавить русские описания для исправлений аудита"
           ["Add RUS_SUBJ for workflow commits and concurrency guard"]="Добавить русские описания для workflow-коммитов и защиту от параллельных запусков"
           ["Skip duplicate releases when HEAD is already tagged"]="Пропускать дублирующие релизы, если HEAD уже стоит на последнем тэге"
+          ["Update libraries to latest compatible versions"]="Обновить библиотеки до последних совместимых версий"
           ["Shorten batch-2/3 commit subjects; align RUS_SUBJ keys"]="Сократить subject-коммиты батч-2/3; привести ключи RUS_SUBJ"
         )
         {
