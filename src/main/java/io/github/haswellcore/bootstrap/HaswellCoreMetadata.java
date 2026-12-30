@@ -44,7 +44,12 @@ public class HaswellCoreMetadata {
                     continue;
                 parsedVersion = Optional.ofNullable(attributes.getValue("Implementation-Version")).orElse(parsedVersion);
                 parsedIsDevBuild = parsedVersion.contains("dev");
-                forgeBuild = Integer.parseInt(System.getProperty("thermos.forgeRevision", "0"));
+                try {
+                    forgeBuild = Integer.parseInt(System.getProperty("thermos.forgeRevision", "0"));
+                } catch (NumberFormatException badForgeRevision) {
+                    // A non-numeric override must not skip the fmlversion.properties fallback below.
+                    forgeBuild = 0;
+                }
                 libraries = splitList(attributes.getValue("HaswellCore-Libs"));
                 deferred = splitList(attributes.getValue("HaswellCore-Deferred-Libs"));
                 if (forgeBuild == 0) {

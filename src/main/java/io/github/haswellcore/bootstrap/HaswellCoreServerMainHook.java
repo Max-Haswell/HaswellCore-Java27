@@ -86,6 +86,9 @@ public class HaswellCoreServerMainHook {
         try(JarInputStream input = new JarInputStream(location.openStream())){
             Manifest manifest = input.getManifest();
             String classPathFromManifest = (String) manifest.getMainAttributes().get(new Attributes.Name("Class-Path"));
+            if (classPathFromManifest == null) {
+                return; // No manifest Class-Path to merge in; leave the property as it is.
+            }
             String[] internalClasspath = classPathFromManifest.split(" ");
             //the JVM resolved these against the jar's folder; anyone reading the property resolves them against the working directory
             Path jarFolder = Paths.get(location.toURI()).getParent();

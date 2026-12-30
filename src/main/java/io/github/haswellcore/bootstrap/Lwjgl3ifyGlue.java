@@ -73,7 +73,7 @@ public class Lwjgl3ifyGlue {
         }
 
         if (specVer.equals("1.8")) {
-            System.out.println("[HaswellCore] HaswellCore now supports Java 8-21 by embedding a modified version of lwjgl3ify (https://github.com/GTNewHorizons/lwjgl3ify/).");
+            System.out.println("[HaswellCore] HaswellCore now supports Java 8-27 by embedding a modified version of lwjgl3ify (https://github.com/GTNewHorizons/lwjgl3ify/).");
         } else {
             System.out.println("[HaswellCore] HaswellCore is running modified version of lwjgl3ify (https://github.com/GTNewHorizons/lwjgl3ify/).");
         }

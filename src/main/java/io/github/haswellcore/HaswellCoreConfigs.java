@@ -282,7 +282,7 @@ public class HaswellCoreConfigs extends YamlConfig {
     }
 
     public int getTickTime() {
-        return haswellcore_tickHandler_serverTickTime / haswellcore_tickHandler_serverTickRate;
+        return haswellcore_tickHandler_serverTickTime / Math.max(1, haswellcore_tickHandler_serverTickRate);
     }
 
     @Override
