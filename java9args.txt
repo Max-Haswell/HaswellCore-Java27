@@ -34,3 +34,14 @@ java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED
 --add-opens
 java.sql.rowset/javax.sql.rowset.serial=ALL-UNNAMED
 --enable-native-access=ALL-UNNAMED
+
+# --- Java 27 performance tuning (HaswellCore) ---
+# JEP 523 made G1 the default GC in all environments on JDK 27; pin it explicitly
+# so the collector is deterministic on every supported JVM, including small containers.
+-XX:+UseG1GC
+# Minecraft is string-heavy (block/item/material names, chat, logs): deduplicate
+# identical strings after GC to cut heap usage and shorten GC pauses (off by default).
+-XX:+UseStringDeduplication
+# Commit and touch all heap pages at startup so GC never stalls on lazy page
+# faults mid-game; the server fails fast at boot instead of crashing during play.
+-XX:+AlwaysPreTouch
