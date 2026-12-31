@@ -65,6 +65,29 @@ jobs:
         set -e
         exit $rc
 
+    - name: Patch RetroFuturaBootstrap jar inside libraries archive
+      if: steps.skip.outputs.skip != 'true'
+      run: |
+        # RetroFuturaBootstrap 1.1.2 (latest) writes static final fields via the deprecated
+        # sun.misc.Unsafe.staticFieldOffset/staticFieldBase path (JEP 471/498). A patched copy of
+        # UnsafeReflectionRedirector that uses VarHandle (via FieldWritable) ships in the main jar
+        # and wins the classpath lookup, so drop the upstream class (and its inner Dummy class)
+        # from the bundled jar to avoid a duplicate.
+        lib_zip=$(find build/distributions -name 'libraries.zip' -print -quit 2>/dev/null)
+        if [ -z "$lib_zip" ]; then
+          echo "::warning::libraries.zip not found; skipping RFB patch"
+          exit 0
+        fi
+        rfb_jar="libraries/com/gtnewhorizons/retrofuturabootstrap/RetroFuturaBootstrap/1.1.2/RetroFuturaBootstrap-1.1.2.jar"
+        tmpdir=$(mktemp -d)
+        # Extract the RFB jar from libraries.zip, strip the redirector classes, repack, and
+        # update the entry inside libraries.zip in place (zip -u replaces the stored entry).
+        (cd "$tmpdir" && jar xf "$GITHUB_WORKSPACE/$lib_zip" "$rfb_jar")
+        (cd "$tmpdir" && zip -q -d "$rfb_jar" 'com/gtnewhorizons/retrofuturabootstrap/asm/UnsafeReflectionRedirector*')
+        (cd "$tmpdir" && zip -q -u "$GITHUB_WORKSPACE/$lib_zip" "$rfb_jar")
+        rm -rf "$tmpdir"
+        echo "RFB jar patched: $lib_zip"
+
     - name: Diagnose build failure
       if: failure()
       env:
