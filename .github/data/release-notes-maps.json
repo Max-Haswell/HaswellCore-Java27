@@ -125,6 +125,7 @@
     "Fix Gradle script type inference for RFB jar patching": "Исправить типизацию Gradle-скрипта для патча RFB-jar",
     "Patch RFB jar in workflow instead of Gradle script": "Патчить RFB-jar в workflow вместо Gradle-скрипта",
     "Fix Java 8 constructor in patched RFB redirector": "Исправить конструктор Java 8 в патченном RFB-redirector",
-    "Fix NPE in deprecated CustomTimingsHandler on Java 27.0.x version strings": "Исправить NPE в устаревшем CustomTimingsHandler для версий JVM 27.0.x"
+    "Fix NPE in deprecated CustomTimingsHandler on Java 27.0.x version strings": "Исправить NPE в устаревшем CustomTimingsHandler для версий JVM 27.0.x",
+    "Fix UnsafeList empty backing array for capacities 0 and 1": "Исправить пустой массив в UnsafeList для ёмкости 0 и 1"
   }
 }
