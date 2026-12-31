@@ -807,12 +807,12 @@ public abstract class Pack200 {
             }
             // We have a class.  Now instantiate it.
             return impl.getDeclaredConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
-            throw new Error("Could not instantiate: " + implName +
-                                ":\ncheck property " + prop +
-                                " in your properties file.", e);
         } catch (ClassNotFoundException e) {
             throw new Error("Class not found: " + implName +
+                                ":\ncheck property " + prop +
+                                " in your properties file.", e);
+        } catch (ReflectiveOperationException e) {
+            throw new Error("Could not instantiate: " + implName +
                                 ":\ncheck property " + prop +
                                 " in your properties file.", e);
         }
