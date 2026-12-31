@@ -121,7 +121,7 @@ jobs:
         # generic Russian line so the "Описание изменений" column stays in Russian.
         MAPS=".github/data/release-notes-maps.json"
         {
-          echo "## Внесённые изменения"
+          echo "### Внесённые изменения"
           echo ""
           echo "| # | Описание изменений | Коммит |"
           echo "|---|--------------------|--------|"
@@ -140,7 +140,9 @@ jobs:
             echo "| 1 | Изменения в релизе | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/$(git rev-parse HEAD)) |"
           fi
           echo ""
-          echo "## Установка"
+          echo "---"
+          echo ""
+          echo "### Установка"
           echo ""
           echo "1. Скачайте \`HaswellCore.Java27-v${v}.jar\` и \`java9args.txt\` (раздел Assets ниже)."
           echo "2. Поместите файлы в рабочую папку сервера и запустите: \`java @java9args.txt -jar HaswellCore.Java27-v${v}.jar nogui\`."
