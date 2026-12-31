@@ -4,6 +4,9 @@ import org.gradle.api.publish.maven.MavenPublication
 import io.github.cruciblemc.forgegradle.tasks.DelayedJar
 import org.gradle.api.artifacts.ModuleVersionIdentifier
 import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
     base
@@ -230,7 +233,40 @@ tasks.register<Zip>("packageLibraries") {
     // cover ends with the server on an empty classpath, dying on the first class a library owns.
     configurations["libraries"].resolvedConfiguration.resolvedArtifacts.forEach { art ->
         val id = art.moduleVersion.id
-        from(art.file) {
+        // RetroFuturaBootstrap 1.1.2 (latest) writes static final fields via the deprecated
+        // sun.misc.Unsafe.staticFieldOffset/staticFieldBase path (JEP 471/498). A patched copy of
+        // UnsafeReflectionRedirector that uses VarHandle (via FieldWritable) ships in the main jar
+        // and wins the classpath lookup, so drop the upstream class (and its inner Dummy class)
+        // from the bundled jar to avoid a duplicate.
+        val artifactFile = if (id.group == "com.gtnewhorizons.retrofuturabootstrap"
+            && id.name == "RetroFuturaBootstrap"
+        ) {
+            val patched = layout.buildDirectory
+                .file("patched-rfb/${id.name}-${id.version}.jar")
+                .get()
+                .asFile
+            patched.parentFile?.mkdirs()
+            java.io.FileOutputStream(patched).use { fos ->
+                ZipOutputStream(fos).use { out ->
+                    ZipFile(art.file).use { src ->
+                        src.entries().asSequence().forEach { entry ->
+                            if (entry.isDirectory || !entry.name.startsWith(
+                                    "com/gtnewhorizons/retrofuturabootstrap/asm/UnsafeReflectionRedirector"
+                                )
+                            ) {
+                                out.putNextEntry(ZipEntry(entry.name))
+                                src.getInputStream(entry).use { it.copyTo(out) }
+                                out.closeEntry()
+                            }
+                        }
+                    }
+                }
+            }
+            patched
+        } else {
+            art.file
+        }
+        from(artifactFile) {
             into("libraries/${id.group.replace('.', '/')}/${id.name}/${id.version}")
             // A published file name can carry a classifier; the Class-Path entry never does.
             rename { "${id.name}-${id.version}.jar" }
