@@ -23,6 +23,11 @@ public class UnsafeList<E> extends AbstractList<E> implements List<E>, RandomAcc
         super();
         if (capacity < 0) capacity = 32;
         int rounded = Integer.highestOneBit(capacity - 1) << 1;
+        if (rounded <= 0) {
+            // highestOneBit(capacity - 1) << 1 overflows to 0 for capacity 0 and 1,
+            // which would leave data empty and crash the first add() with AIOOBE.
+            rounded = 1;
+        }
         data = new Object[rounded];
         initialCapacity = rounded;
         maxPool = maxIterPool;
