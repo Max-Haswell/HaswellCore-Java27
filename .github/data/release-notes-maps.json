@@ -114,6 +114,7 @@
     "Add RUS_SUBJ for Forge update-check removal commits": "Добавить русские описания для коммитов удаления проверки обновлений Forge",
     "Add missing RUS_SUBJ entry for Forge update-check removal commits": "Добавить недостающую запись RUS_SUBJ для коммитов удаления проверки обновлений Forge",
     "Fix Java 27 compatibility: Pack200 boxed constructors and SecurityManager": "Исправить совместимость с Java 27: boxed-конструкторы Pack200 и SecurityManager",
-    "Fix NativeUnpack finish() UnsatisfiedLinkError in finally block": "Исправить UnsatisfiedLinkError метода finish() в блоке finally NativeUnpack"
+    "Fix NativeUnpack finish() UnsatisfiedLinkError in finally block": "Исправить UnsatisfiedLinkError метода finish() в блоке finally NativeUnpack",
+    "Update ASM to 9.11.1 for Java 27 class file support": "Обновить ASM до 9.11.1 для поддержки класс-файлов Java 27"
   }
 }
