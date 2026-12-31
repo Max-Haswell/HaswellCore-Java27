@@ -162,7 +162,10 @@ public class UnsafeReflectionRedirector {
             } catch (IllegalArgumentException | IllegalAccessException e) {
                 throw e;
             } catch (Exception e) {
-                throw new IllegalAccessException(e.getMessage(), e);
+                // JDK 8 has no IllegalAccessException(String, Throwable); wrap manually.
+                IllegalAccessException iae = new IllegalAccessException(e.getMessage());
+                iae.initCause(e);
+                throw iae;
             }
             return;
         } else if (target instanceof Dummy
