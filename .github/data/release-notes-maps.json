@@ -130,6 +130,7 @@
     "Optimize server JVM arguments for Java 27": "Оптимизировать JVM-аргументы сервера для Java 27",
     "Cache plugin prefix resolution in console logger output stream": "Кэшировать разрешение префикса плагина в потоке вывода логгера консоли",
     "Cache fake dropper entities for block-sourced projectiles": "Кэшировать фейковые дроперы для проектилей со блок-источника",
-    "Force headless AWT on the server JVM": "Включать headless-режим AWT для серверного JVM"
+    "Force headless AWT on the server JVM": "Включать headless-режим AWT для серверного JVM",
+    "Add NUMA-aware allocation and Log4j2 tuning to server JVM arguments": "Добавить NUMA-выделение и настройки Log4j2 в JVM-аргументы сервера"
   }
 }
