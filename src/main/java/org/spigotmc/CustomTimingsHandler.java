@@ -69,7 +69,9 @@ public final class CustomTimingsHandler {
         }
 
         Class calling = null;
-        if (sunReflectAvailable) {
+        // sun.reflect.Reflection only exists on Java 8; also guard against a failed
+        // load (e.g. version strings like "27.0.1" parse major as 0) leaving getCallerClass null.
+        if (sunReflectAvailable && getCallerClass != null) {
             try {
                 calling = (Class) getCallerClass.invoke(null, 2);
             } catch (IllegalAccessException | InvocationTargetException ignored) {
@@ -121,7 +123,9 @@ public final class CustomTimingsHandler {
         }
 
         Class calling = null;
-        if (sunReflectAvailable) {
+        // sun.reflect.Reflection only exists on Java 8; also guard against a failed
+        // load (e.g. version strings like "27.0.1" parse major as 0) leaving getCallerClass null.
+        if (sunReflectAvailable && getCallerClass != null) {
             try {
                 calling = (Class) getCallerClass.invoke(null, 2);
             } catch (IllegalAccessException | InvocationTargetException ignored) {
