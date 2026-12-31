@@ -176,13 +176,26 @@ jobs:
         v="${{ steps.version.outputs.version }}"
         # Bundle the three release files into a single archive so users can grab
         # everything in one download. The archive keeps the original file names
-        # at its root, ready to be unpacked into the server folder.
+        # at its root, ready to be unpacked into the server folder. python3's
+        # zipfile module is used because the runner does not ship the zip CLI.
         bundle="build/distributions/HaswellCore.Java27-v${v}-all-in-one.zip"
-        rm -rf /tmp/bundle && mkdir -p /tmp/bundle
-        cp "build/distributions/HaswellCore.Java27-v${v}.jar" /tmp/bundle/
-        cp "build/distributions/HaswellCore.Java27-v${v}-libraries.zip" /tmp/bundle/
-        cp java9args.txt /tmp/bundle/
-        (cd /tmp/bundle && zip -q -r "${bundle}" .)
+        python3 - "$v" "$bundle" <<'PY'
+import os, sys, zipfile
+v, bundle = sys.argv[1], sys.argv[2]
+root = "build/distributions"
+files = [
+    os.path.join(root, f"HaswellCore.Java27-v{v}.jar"),
+    os.path.join(root, f"HaswellCore.Java27-v{v}-libraries.zip"),
+    "java9args.txt",
+]
+with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as zf:
+    for f in files:
+        if os.path.exists(f):
+            zf.write(f, arcname=os.path.basename(f))
+        else:
+            print(f"::warning::all-in-one: missing {f}, skipped")
+print("Created", bundle, os.path.getsize(bundle), "bytes")
+PY
         ls -la "${bundle}"
 
     - name: Create GitHub release
