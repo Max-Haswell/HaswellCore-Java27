@@ -1,5 +1,9 @@
 -Dfile.encoding=UTF-8
 -Dhaswellcore.weAreJava9=true
+# The server never needs a display; force headless AWT so the JVM skips toolkit
+# initialization and any X11/Wayland probing on headless machines (map rendering
+# uses BufferedImage, which works fine in headless mode).
+-Djava.awt.headless=true
 --add-opens
 java.base/jdk.internal.loader=ALL-UNNAMED
 --add-opens
