@@ -183,7 +183,9 @@ jobs:
         cp "build/distributions/HaswellCore.Java27-v${v}.jar" /tmp/bundle/
         cp "build/distributions/HaswellCore.Java27-v${v}-libraries.zip" /tmp/bundle/
         cp java9args.txt /tmp/bundle/
-        (cd /tmp/bundle && jar cfM "${bundle}" HaswellCore.Java27-v${v}.jar HaswellCore.Java27-v${v}-libraries.zip java9args.txt)
+        # -C <dir> <files> stores flat names at the archive root; output path is
+        # relative to the repo root (no cd), avoiding path-resolution bugs.
+        jar cfM "${bundle}" -C /tmp/bundle "HaswellCore.Java27-v${v}.jar" -C /tmp/bundle "HaswellCore.Java27-v${v}-libraries.zip" -C /tmp/bundle java9args.txt
         ls -la "${bundle}"
 
     - name: Create GitHub release
