@@ -49,3 +49,11 @@ java.sql.rowset/javax.sql.rowset.serial=ALL-UNNAMED
 # Commit and touch all heap pages at startup so GC never stalls on lazy page
 # faults mid-game; the server fails fast at boot instead of crashing during play.
 -XX:+AlwaysPreTouch
+# NUMA-aware G1 allocation: a no-op on single-socket machines, reduces cross-node
+# memory latency on multi-socket servers where the server heap is large.
+-XX:+UseNUMA
+# Log4j2 tuning: the codebase never uses {@...} message lookups, so skip the
+# lookup parsing on every log event (logging is a hot path), and skip JMX
+# registration for the logging system at startup.
+-Dlog4j2.formatMsgNoLookups=true
+-Dlog4j2.disableJmx=true
