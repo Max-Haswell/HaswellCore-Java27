@@ -120,6 +120,10 @@
     "Add all-in-one archive to releases": "Добавить all-in-one архив в релизы",
     "Enable native access to fix jline loadLibrary warning": "Включить нативный доступ для устранения предупреждения jline loadLibrary",
     "Unpack libraries inside all-in-one archive": "Распаковать библиотеки внутри all-in-one архива",
-    "Replace RFB Unsafe reflection with VarHandle": "Заменить RFB-отражение через Unsafe на VarHandle"
+    "Replace RFB Unsafe reflection with VarHandle": "Заменить RFB-отражение через Unsafe на VarHandle",
+    "RFB Unsafe reflection redirector patched to VarHandle": "Заменить RFB-отражение через Unsafe на VarHandle",
+    "Fix Gradle script type inference for RFB jar patching": "Исправить типизацию Gradle-скрипта для патча RFB-jar",
+    "Patch RFB jar in workflow instead of Gradle script": "Патчить RFB-jar в workflow вместо Gradle-скрипта",
+    "Fix Java 8 constructor in patched RFB redirector": "Исправить конструктор Java 8 в патченном RFB-redirector"
   }
 }
