@@ -117,6 +117,7 @@
     "Fix NativeUnpack finish() UnsatisfiedLinkError in finally block": "Исправить UnsatisfiedLinkError метода finish() в блоке finally NativeUnpack",
     "Update ASM to 9.11.1 for Java 27 class file support": "Обновить ASM до 9.11.1 для поддержки класс-файлов Java 27",
     "Replace removed ReflectionFactory with VarHandle for final field writes": "Заменить удалённую ReflectionFactory на VarHandle для записи final-полей",
-    "Add all-in-one archive to releases": "Добавить all-in-one архив в релизы"
+    "Add all-in-one archive to releases": "Добавить all-in-one архив в релизы",
+    "Enable native access to fix jline loadLibrary warning": "Включить нативный доступ для устранения предупреждения jline loadLibrary"
   }
 }
