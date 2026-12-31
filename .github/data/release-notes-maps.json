@@ -113,6 +113,7 @@
     "Add RUS_SUBJ entry for release-notes heading format change": "Добавить запись RUS_SUBJ для изменения формата заголовков примечаний релиза",
     "Add RUS_SUBJ for Forge update-check removal commits": "Добавить русские описания для коммитов удаления проверки обновлений Forge",
     "Add missing RUS_SUBJ entry for Forge update-check removal commits": "Добавить недостающую запись RUS_SUBJ для коммитов удаления проверки обновлений Forge",
-    "Fix Java 27 compatibility: Pack200 boxed constructors and SecurityManager": "Исправить совместимость с Java 27: boxed-конструкторы Pack200 и SecurityManager"
+    "Fix Java 27 compatibility: Pack200 boxed constructors and SecurityManager": "Исправить совместимость с Java 27: boxed-конструкторы Pack200 и SecurityManager",
+    "Fix NativeUnpack finish() UnsatisfiedLinkError in finally block": "Исправить UnsatisfiedLinkError метода finish() в блоке finally NativeUnpack"
   }
 }

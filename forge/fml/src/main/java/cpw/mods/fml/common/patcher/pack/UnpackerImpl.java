@@ -40,7 +40,6 @@ import java.util.TimeZone;
 import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
-import cpw.mods.fml.common.patcher.pack.Pack200;
 import java.util.zip.CRC32;
 import java.util.zip.CheckedOutputStream;
 import java.util.zip.ZipEntry;
@@ -141,8 +140,15 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
                     (new DoUnpack()).run(in0, out);
                 } finally {
                     if (_nunp != null) {
-                       // Free up native memory and JNI handles to prevent leaks
-                       ((NativeUnpack) _nunp).finish();
+                       // Free up native memory and JNI handles to prevent leaks.
+                       // If the native library never loaded, the native methods throw
+                       // UnsatisfiedLinkError here; the pure-Java fallback already ran,
+                       // so this must not propagate and break the unpack.
+                       try {
+                           ((NativeUnpack) _nunp).finish();
+                       } catch (UnsatisfiedLinkError | NoClassDefFoundError ex) {
+                           // Native unpacker not available; nothing to free.
+                       }
                     }
                 }
                 in0.close();
