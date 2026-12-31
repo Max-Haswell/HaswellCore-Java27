@@ -13,6 +13,8 @@ import org.bukkit.plugin.java.PluginClassLoader;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Frankenstein's monster of {@link cpw.mods.fml.common.TracingPrintStream} and {@link LoggerOutputStream}
@@ -24,6 +26,10 @@ public class HaswellCoreTracingLoggerOutputStream extends ByteArrayOutputStream 
     private final Logger logger;
     private final Level level;
     private final Marker outMaker;
+    // Console logging is a hot path: figureOutPluginPrefix used to walk every plugin
+    // loader and resolve the class on each flushed line. Plugin classes are stable,
+    // so cache the resolved prefix per class name instead.
+    private final Map<String, String> pluginPrefixCache = new ConcurrentHashMap<>();
 
     public HaswellCoreTracingLoggerOutputStream(Logger logger, Level level) {
         this.logger = logger;
@@ -80,8 +86,13 @@ public class HaswellCoreTracingLoggerOutputStream extends ByteArrayOutputStream 
         return elem.getClassName();
     }
 
-    // This solution looks way too slow, possibly change this in the future?
+    // Resolved prefixes are cached: the plugin classloaders and prefixes do not change
+    // at runtime, so repeated console lines from the same class skip the loader scan.
     private String figureOutPluginPrefix(String clazzName) {
+        String cached = pluginPrefixCache.get(clazzName);
+        if (cached != null) {
+            return cached;
+        }
         for (PluginLoader loader : ((SimplePluginManager) Bukkit.getPluginManager()).getLoaders()) {
             if (loader instanceof JavaPluginLoader) {
                 JavaPluginLoader jLoader = (JavaPluginLoader) loader;
@@ -89,7 +100,9 @@ public class HaswellCoreTracingLoggerOutputStream extends ByteArrayOutputStream 
                 if (clazz != null && clazz.getClassLoader() instanceof PluginClassLoader) {
                     Plugin plugin = ((PluginClassLoader) clazz.getClassLoader()).getPlugin();
                     String prefix = plugin.getDescription().getPrefix();
-                    return prefix != null ? prefix : plugin.getDescription().getName();
+                    String resolved = prefix != null ? prefix : plugin.getDescription().getName();
+                    pluginPrefixCache.put(clazzName, resolved);
+                    return resolved;
                 }
             }
         }
