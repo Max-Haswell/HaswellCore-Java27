@@ -128,6 +128,8 @@
     "Fix NPE in deprecated CustomTimingsHandler on Java 27.0.x version strings": "Исправить NPE в устаревшем CustomTimingsHandler для версий JVM 27.0.x",
     "Fix UnsafeList empty backing array for capacities 0 and 1": "Исправить пустой массив в UnsafeList для ёмкости 0 и 1",
     "Optimize server JVM arguments for Java 27": "Оптимизировать JVM-аргументы сервера для Java 27",
-    "Cache plugin prefix resolution in console logger output stream": "Кэшировать разрешение префикса плагина в потоке вывода логгера консоли"
+    "Cache plugin prefix resolution in console logger output stream": "Кэшировать разрешение префикса плагина в потоке вывода логгера консоли",
+    "Cache fake dropper entities for block-sourced projectiles": "Кэшировать фейковые дроперы для проектилей со блок-источника",
+    "Force headless AWT on the server JVM": "Включать headless-режим AWT для серверного JVM"
   }
 }
