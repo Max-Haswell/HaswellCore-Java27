@@ -147,7 +147,7 @@ jobs:
           echo "1. Скачайте \`HaswellCore.Java27-v${v}.jar\` и \`java9args.txt\` (раздел Assets ниже)."
           echo "2. Поместите файлы в рабочую папку сервера и запустите: \`java @java9args.txt -jar HaswellCore.Java27-v${v}.jar nogui\`."
           echo "3. Библиотеки не скачиваются автоматически: для автономной установки разархивируйте \`HaswellCore.Java27-v${v}-libraries.zip\` в корень сервера."
-          echo "4. Или скачайте \`HaswellCore.Java27-v${v}-all-in-one.zip\` — единый архив с jar, архивом библиотек и \`java9args.txt\`; разархивируйте его в корень сервера и запускайте как в п. 2."
+          echo "4. Или скачайте \`HaswellCore.Java27-v${v}-all-in-one.zip\` — единый архив: в нём уже распакованные библиотеки, jar и \`java9args.txt\`; разархивируйте его в корень сервера и запускайте как в п. 2."
         } > release_notes.md
         cat release_notes.md
 
@@ -174,18 +174,20 @@ jobs:
       if: steps.skip.outputs.skip != 'true'
       run: |
         v="${{ steps.version.outputs.version }}"
-        # Bundle the three release files into a single archive so users can grab
-        # everything in one download. The archive keeps the original file names
-        # at its root, ready to be unpacked into the server folder. A staging dir
-        # with flat names is used because JDK's jar tool stores paths as given.
+        # Bundle the release files into a single archive so users can grab
+        # everything in one download. The libraries archive is UNPACKED here so
+        # the all-in-one archive contains the libraries folder tree directly,
+        # not a nested libraries.zip. Absolute paths are used because the
+        # subshells cd into the staging dir.
         bundle="build/distributions/HaswellCore.Java27-v${v}-all-in-one.zip"
+        repo="$(pwd)"
         rm -rf /tmp/bundle && mkdir -p /tmp/bundle
-        cp "build/distributions/HaswellCore.Java27-v${v}.jar" /tmp/bundle/
-        cp "build/distributions/HaswellCore.Java27-v${v}-libraries.zip" /tmp/bundle/
-        cp java9args.txt /tmp/bundle/
-        # -C <dir> <files> stores flat names at the archive root; output path is
-        # relative to the repo root (no cd), avoiding path-resolution bugs.
-        jar cfM "${bundle}" -C /tmp/bundle "HaswellCore.Java27-v${v}.jar" -C /tmp/bundle "HaswellCore.Java27-v${v}-libraries.zip" -C /tmp/bundle java9args.txt
+        cp "${repo}/build/distributions/HaswellCore.Java27-v${v}.jar" /tmp/bundle/
+        cp "${repo}/java9args.txt" /tmp/bundle/
+        # jar xf extracts the libraries archive contents into the staging dir.
+        (cd /tmp/bundle && jar xf "${repo}/build/distributions/HaswellCore.Java27-v${v}-libraries.zip")
+        # Archive everything in staging: the jar, java9args.txt and the unpacked libraries/ tree.
+        (cd /tmp/bundle && jar cfM "${repo}/${bundle}" .)
         ls -la "${bundle}"
 
     - name: Create GitHub release
