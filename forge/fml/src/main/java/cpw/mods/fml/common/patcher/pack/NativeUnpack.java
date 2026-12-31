@@ -35,7 +35,6 @@ import java.nio.ByteBuffer;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.jar.JarOutputStream;
-import cpw.mods.fml.common.patcher.pack.Pack200;
 import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;

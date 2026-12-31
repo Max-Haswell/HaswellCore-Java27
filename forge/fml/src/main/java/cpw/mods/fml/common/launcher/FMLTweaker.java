@@ -34,9 +34,11 @@ public class FMLTweaker implements ITweaker {
         {
             System.setSecurityManager(new FMLSecurityManager());
         }
-        catch (SecurityException se)
+        catch (SecurityException | UnsupportedOperationException se)
         {
-            throw new RuntimeException("FML was unable to install the security manager. The game will not start", se);
+            // SecurityManager removed/unsupported on Java 18+ (JEP 411). The
+            // FMLSecurityManager is a no-op safety net on modern JDKs, so a
+            // failure to install it is non-fatal.
         }
     }
     @SuppressWarnings("unchecked")
