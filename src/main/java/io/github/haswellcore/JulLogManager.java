@@ -3,6 +3,7 @@ package io.github.haswellcore;
 import org.apache.logging.log4j.message.Message;
 import org.apache.logging.log4j.message.MessageFactory;
 
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.LogManager;
 import java.util.logging.LogRecord;
@@ -12,6 +13,10 @@ import java.util.logging.Logger;
  */
 public class JulLogManager extends LogManager {
 
+    // LogManager.getLogger must return the same Logger instance for a given name;
+    // caching also avoids rebuilding the log4j2 bridge wrapper on every call.
+    private final ConcurrentHashMap<String, Logger> loggers = new ConcurrentHashMap<>();
+
     @Override
     public boolean addLogger(Logger logger) {
         return false;
@@ -19,10 +24,18 @@ public class JulLogManager extends LogManager {
 
     @Override
     public Logger getLogger(String name) {
+        Logger cached = loggers.get(name);
+        if (cached != null) {
+            return cached;
+        }
         try {
-            return new JulToLog4jLogger(name);
+            Logger created = new JulToLog4jLogger(name);
+            Logger existing = loggers.putIfAbsent(name, created);
+            return existing != null ? existing : created;
         } catch (Throwable e) {
-            return new JulNoopLogger(name);
+            Logger noop = new JulNoopLogger(name);
+            Logger existing = loggers.putIfAbsent(name, noop);
+            return existing != null ? existing : noop;
         }
     }
 
