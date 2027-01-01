@@ -13,8 +13,18 @@ public class HaswellCoreTimings {
     public static final Timing forgePreTick = Timings.ofSafe("Forge Pre Server Tick");
     public static final Timing forgePostTick = Timings.ofSafe("Forge Post Server Tick");
 
+    // Timings.ofSafe does a lookup/creation on every call; event classes are stable,
+    // so cache the Timing per event class (weak keys: unloaded classes release the entry).
+    private static final Map<Class<?>, Timing> eventTimingCache = new MapMaker().weakKeys().makeMap();
+
     public static Timing getEventTiming(Event event) {
-        return Timings.ofSafe("Post Event - " + event.getClass().getName());
+        Class<?> eventClass = event.getClass();
+        Timing timing = eventTimingCache.get(eventClass);
+        if (timing == null) {
+            timing = Timings.ofSafe("Post Event - " + eventClass.getName());
+            eventTimingCache.put(eventClass, timing);
+        }
+        return timing;
     }
 
     public static Timing getListenerTiming(IEventListener event, Timing timing) {
