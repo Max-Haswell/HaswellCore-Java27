@@ -34,6 +34,7 @@ public final class FieldWritable
     private static Method varHandleSet;        // VarHandle.set(Object receiver, Object value) - instance fields
     private static Method varHandleSetStatic;  // VarHandle.set(Object value) - static fields
     private static boolean varHandleReady = false;
+    private static Throwable varHandleInitFailure;   // reason VarHandle init failed (diagnostics)
 
     private static Object unsafeInstance;   // sun.misc.Unsafe instance
     private static Method unsafeStaticFieldOffset;  // Unsafe.staticFieldOffset(Field)
@@ -59,18 +60,28 @@ public final class FieldWritable
      */
     private static Method resolveSetMethod(Class<?> varHandleClass, boolean staticField) throws NoSuchMethodException
     {
-        if (!staticField)
+        // Java 27 changed VarHandle.set to the varargs form set(Object... args) whose
+        // erased signature has a single Object[] parameter; the two-parameter instance
+        // form used on Java 8-26 no longer resolves there. Match by name and parameter
+        // count across the public methods instead of relying on an exact signature, so
+        // both the historical and the varargs form resolve on any JDK.
+        int wanted = staticField ? 1 : 2;
+        for (Method m : varHandleClass.getMethods())
         {
-            try
+            if (m.getName().equals("set") && m.getParameterCount() == wanted)
             {
-                return varHandleClass.getMethod("set", Object.class, Object.class);
-            }
-            catch (NoSuchMethodException ignored)
-            {
-                // Java 27+: set(Object... args) - fall through to the varargs form.
+                return m;
             }
         }
-        return varHandleClass.getMethod("set", Object.class);
+        // Java 27+: the varargs form erases to a single parameter for both variants.
+        for (Method m : varHandleClass.getMethods())
+        {
+            if (m.getName().equals("set") && m.isVarArgs() && m.getParameterCount() >= 1)
+            {
+                return m;
+            }
+        }
+        throw new NoSuchMethodException("VarHandle.set");
     }
 
     private static void initVarHandle()
@@ -92,10 +103,12 @@ public final class FieldWritable
             varHandleSetStatic = resolveSetMethod(varHandleClass, true);
             varHandleReady = true;
         }
-        catch (Throwable ignored)
+        catch (Throwable t)
         {
             // VarHandle API incomplete (e.g. a method could not be resolved on this
-            // JDK): treat as unavailable and use the Unsafe/legacy paths.
+            // JDK): treat as unavailable and use the Unsafe/legacy paths, but keep
+            // the reason visible so the fallback can be diagnosed.
+            varHandleInitFailure = t;
             lookupMethod = null;
             privateLookupIn = null;
             findVarHandle = null;
@@ -272,9 +285,10 @@ public final class FieldWritable
     {
         if (varHandleWarningLogged.compareAndSet(false, true))
         {
+            Throwable initFailure = varHandleInitFailure != null ? varHandleInitFailure : varHandleFailure;
             System.err.println("[FieldWritable] Using deprecated sun.misc.Unsafe field writes "
-                    + (varHandleFailure != null
-                            ? "(VarHandle unavailable or failed: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage() + ")"
+                    + (initFailure != null
+                            ? "(VarHandle unavailable or failed: " + initFailure.getClass().getName() + ": " + initFailure.getMessage() + ")"
                             : "(VarHandle API unavailable on this JVM)")
                     + ".");
         }
