@@ -54,7 +54,8 @@
     "c0de6d4": "Дополнить маппинг русских описаний изменений легаси коммитами из v2",
     "0a39581": "Добавить точные русские описания для всех 52 коммитов в маппинг описаний изменений релиза",
     "58606b7": "Добавить запись в RUS-маппинг для коммита добавления 52 описаний (self-entry)",
-    "79c8646": "Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)"
+    "79c8646": "Добавить запись в RUS-маппинг для коммита self-entry (вложенный self-entry)",
+    "087d66c7054623e850e10f097615e90d4ca42ab4": "Вызов VarHandle.set через MethodHandle.invokeWithArguments вместо signature-polymorphic MethodHandle.invoke"
   },
   "RUS_SUBJ": {
     "Translate release-notes change descriptions to Russian via commit-hash map": "Перевести описания изменений в примечания релиза на русский через маппинг хэшей коммитов",
