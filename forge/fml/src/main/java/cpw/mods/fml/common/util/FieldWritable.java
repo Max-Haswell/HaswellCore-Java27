@@ -45,6 +45,34 @@ public final class FieldWritable
     /** One-shot warning so a recurring VarHandle failure does not spam the log. */
     private static final AtomicBoolean varHandleWarningLogged = new AtomicBoolean(false);
 
+    /**
+     * Resolve {@code VarHandle.set} reflectively. Java 27 changed the method to the
+     * varargs form {@code set(Object... args)} whose erased signature has a single
+     * {@code Object[]} parameter; the two-parameter instance form used on Java 8-26
+     * no longer resolves there. Try the exact historical signature first and fall
+     * back to the varargs form so both old and new JVMs are supported.
+     *
+     * @param varHandleClass the {@code VarHandle} class
+     * @param staticField whether this is the static-field variant
+     * @return the resolved {@code set} method
+     * @throws NoSuchMethodException if no compatible signature is found
+     */
+    private static Method resolveSetMethod(Class<?> varHandleClass, boolean staticField) throws NoSuchMethodException
+    {
+        if (!staticField)
+        {
+            try
+            {
+                return varHandleClass.getMethod("set", Object.class, Object.class);
+            }
+            catch (NoSuchMethodException ignored)
+            {
+                // Java 27+: set(Object... args) - fall through to the varargs form.
+            }
+        }
+        return varHandleClass.getMethod("set", Object.class);
+    }
+
     private static void initVarHandle()
     {
         if (varHandleReady)
@@ -60,8 +88,8 @@ public final class FieldWritable
             privateLookupIn = methodHandles.getMethod("privateLookupIn", Class.class, lookupClass);
             findVarHandle = lookupClass.getMethod("findVarHandle", Class.class, String.class, Class.class);
             findStaticVarHandle = lookupClass.getMethod("findStaticVarHandle", Class.class, String.class, Class.class);
-            varHandleSet = varHandleClass.getMethod("set", Object.class, Object.class);
-            varHandleSetStatic = varHandleClass.getMethod("set", Object.class);
+            varHandleSet = resolveSetMethod(varHandleClass, false);
+            varHandleSetStatic = resolveSetMethod(varHandleClass, true);
             varHandleReady = true;
         }
         catch (Throwable ignored)
