@@ -31,8 +31,10 @@ public final class FieldWritable
     private static Method privateLookupIn;     // MethodHandles.privateLookupIn(Class, Lookup)
     private static Method findVarHandle;       // Lookup.findVarHandle(Class, String, Class)
     private static Method findStaticVarHandle; // Lookup.findStaticVarHandle(Class, String, Class)
-    private static Method varHandleSet;        // VarHandle.set(Object receiver, Object value) - instance fields
-    private static Method varHandleSetStatic;  // VarHandle.set(Object value) - static fields
+    private static Method findVirtual;         // Lookup.findVirtual(Class, String, MethodType)
+    private static Method methodTypeMethod;    // MethodType.methodType(Class, Class...)
+    private static Method methodHandleInvoke;  // MethodHandle.invoke(Object...)
+    private static Object varHandleSetHandle;  // polymorphic MethodHandle for VarHandle.set (cached)
     private static boolean varHandleReady = false;
     private static Throwable varHandleInitFailure;   // reason VarHandle init failed (diagnostics)
 
@@ -56,41 +58,24 @@ public final class FieldWritable
     private static final AtomicBoolean varHandleWarningLogged = new AtomicBoolean(false);
 
     /**
-     * Resolve {@code VarHandle.set} reflectively. Java 27 changed the method to the
-     * varargs form {@code set(Object... args)} whose erased signature has a single
-     * {@code Object[]} parameter; the two-parameter instance form used on Java 8-26
-     * no longer resolves there. Try the exact historical signature first and fall
-     * back to the varargs form so both old and new JVMs are supported.
-     *
-     * @param varHandleClass the {@code VarHandle} class
-     * @param staticField whether this is the static-field variant
-     * @return the resolved {@code set} method
-     * @throws NoSuchMethodException if no compatible signature is found
+     * Build the polymorphic {@code MethodHandle} for {@code VarHandle.set}. VarHandle
+     * access-mode methods are signature-polymorphic (native, declared as
+     * {@code set(Object... args)}), so {@code Method.invoke} on them goes through the
+     * native stub path and cannot perform the polymorphic dispatch - it fails with
+     * "argument type mismatch" / UOE. A handle obtained via
+     * {@code Lookup.findVirtual(VarHandle.class, "set", methodType(void.class, Object[].class))}
+     * is exactly the handle the invokedynamic bootstrap uses for such methods and
+     * dispatches to the actual access mode; it serves both the static
+     * ({@code set(value)}) and instance ({@code set(receiver, value)}) forms.
      */
-    private static Method resolveSetMethod(Class<?> varHandleClass, boolean staticField) throws NoSuchMethodException
+    private static Object getVarHandleSetHandle(Object privLookup) throws Exception
     {
-        // Java 27 changed VarHandle.set to the varargs form set(Object... args) whose
-        // erased signature has a single Object[] parameter; the two-parameter instance
-        // form used on Java 8-26 no longer resolves there. Match by name and parameter
-        // count across the public methods instead of relying on an exact signature, so
-        // both the historical and the varargs form resolve on any JDK.
-        int wanted = staticField ? 1 : 2;
-        for (Method m : varHandleClass.getMethods())
+        if (varHandleSetHandle == null)
         {
-            if (m.getName().equals("set") && m.getParameterCount() == wanted)
-            {
-                return m;
-            }
+            Object methodType = methodTypeMethod.invoke(null, void.class, new Class[] {Object[].class});
+            varHandleSetHandle = findVirtual.invoke(privLookup, Class.forName("java.lang.invoke.VarHandle"), "set", methodType);
         }
-        // Java 27+: the varargs form erases to a single parameter for both variants.
-        for (Method m : varHandleClass.getMethods())
-        {
-            if (m.getName().equals("set") && m.isVarArgs() && m.getParameterCount() >= 1)
-            {
-                return m;
-            }
-        }
-        throw new NoSuchMethodException("VarHandle.set");
+        return varHandleSetHandle;
     }
 
     private static void initVarHandle()
@@ -104,12 +89,15 @@ public final class FieldWritable
             Class<?> methodHandles = Class.forName("java.lang.invoke.MethodHandles");
             Class<?> lookupClass = Class.forName("java.lang.invoke.MethodHandles$Lookup");
             Class<?> varHandleClass = Class.forName("java.lang.invoke.VarHandle");
+            Class<?> methodTypeClass = Class.forName("java.lang.invoke.MethodType");
+            Class<?> methodHandleClass = Class.forName("java.lang.invoke.MethodHandle");
             lookupMethod = methodHandles.getMethod("lookup");
             privateLookupIn = methodHandles.getMethod("privateLookupIn", Class.class, lookupClass);
             findVarHandle = lookupClass.getMethod("findVarHandle", Class.class, String.class, Class.class);
             findStaticVarHandle = lookupClass.getMethod("findStaticVarHandle", Class.class, String.class, Class.class);
-            varHandleSet = resolveSetMethod(varHandleClass, false);
-            varHandleSetStatic = resolveSetMethod(varHandleClass, true);
+            findVirtual = lookupClass.getMethod("findVirtual", Class.class, String.class, methodTypeClass);
+            methodTypeMethod = methodTypeClass.getMethod("methodType", Class.class, Class[].class);
+            methodHandleInvoke = methodHandleClass.getMethod("invoke", Object[].class);
             varHandleReady = true;
         }
         catch (Throwable t)
@@ -122,8 +110,10 @@ public final class FieldWritable
             privateLookupIn = null;
             findVarHandle = null;
             findStaticVarHandle = null;
-            varHandleSet = null;
-            varHandleSetStatic = null;
+            findVirtual = null;
+            methodTypeMethod = null;
+            methodHandleInvoke = null;
+            varHandleSetHandle = null;
         }
     }
 
@@ -173,7 +163,7 @@ public final class FieldWritable
         initUnsafe();
         Throwable varHandleFailure = null;
 
-        if (privateLookupIn != null && lookupMethod != null && findStaticVarHandle != null && varHandleSetStatic != null)
+        if (privateLookupIn != null && lookupMethod != null && findStaticVarHandle != null && findVirtual != null && methodHandleInvoke != null)
         {
             try
             {
@@ -182,7 +172,7 @@ public final class FieldWritable
                 Object lookup = lookupMethod.invoke(null);
                 Object privLookup = privateLookupIn.invoke(null, declaring, lookup);
                 Object varHandle = findStaticVarHandle.invoke(privLookup, declaring, field.getName(), field.getType());
-                varHandleSetStatic.invoke(varHandle, new Object[] {value});
+                methodHandleInvoke.invoke(getVarHandleSetHandle(privLookup), varHandle, new Object[] {value});
                 return;
             }
             catch (Throwable t)
@@ -244,7 +234,7 @@ public final class FieldWritable
         initUnsafe();
         Throwable varHandleFailure = null;
 
-        if (privateLookupIn != null && lookupMethod != null && findVarHandle != null && varHandleSet != null)
+        if (privateLookupIn != null && lookupMethod != null && findVarHandle != null && findVirtual != null && methodHandleInvoke != null)
         {
             try
             {
@@ -253,7 +243,7 @@ public final class FieldWritable
                 Object lookup = lookupMethod.invoke(null);
                 Object privLookup = privateLookupIn.invoke(null, declaring, lookup);
                 Object varHandle = findVarHandle.invoke(privLookup, declaring, field.getName(), field.getType());
-                varHandleSet.invoke(varHandle, new Object[] {target, value});
+                methodHandleInvoke.invoke(getVarHandleSetHandle(privLookup), varHandle, new Object[] {target, value});
                 return;
             }
             catch (Throwable t)
