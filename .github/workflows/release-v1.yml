@@ -153,6 +153,12 @@ jobs:
           for c in $(git log --format=%H ${prev}..HEAD); do
             short=$(git log -1 --format=%h $c)
             subj=$(git log -1 --format=%s $c)
+            # Skip mapanit commits that only add RUS_SUBJ translation entries to the
+            # maps JSON: internal bookkeeping, not user-facing changes; they must not
+            # appear as rows in the release notes table.
+            case "$subj" in
+              "Add RUS_SUBJ entry"*) continue ;;
+            esac
             desc=$(python3 -c "import json; m=json.load(open('$MAPS')); d=m['RUS'].get('$short') or m['RUS_SUBJ'].get('$subj') or 'Изменения в релизе'; print(d.replace('|','\\\\|'))")
             echo "| ${idx} | ${desc} | [${short}](https://github.com/Max-Haswell/HaswellCore-Java27/commit/${c}) |"
             idx=$((idx+1))
