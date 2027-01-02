@@ -140,6 +140,7 @@
     "Skip mapanit RUS_SUBJ commits in release notes generation": "Исключение mapanit-коммитов из генерации релиз-нот",
     "Make FieldWritable VarHandle init atomic and fix sun.misc add-opens module": "Атомарная инициализация VarHandle в FieldWritable и исправление модуля add-opens для sun.misc",
     "Fix FieldWritable to always try Unsafe before the broken legacy path": "Исправление FieldWritable: Unsafe теперь всегда пробуется до сломанного legacy-пути",
-    "Resolve VarHandle.set with Java 27 varargs signature": "Резолюция VarHandle.set с вариативной сигнатурой Java 27"
+    "Resolve VarHandle.set with Java 27 varargs signature": "Резолюция VarHandle.set с вариативной сигнатурой Java 27",
+    "Make VarHandle.set resolution signature-proof and log init failure": "Устойчивая резолюция VarHandle.set и вывод причины инициализации в логе"
   }
 }
