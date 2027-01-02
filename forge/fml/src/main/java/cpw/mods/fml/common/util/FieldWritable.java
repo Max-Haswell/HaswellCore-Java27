@@ -182,7 +182,7 @@ public final class FieldWritable
                 Object lookup = lookupMethod.invoke(null);
                 Object privLookup = privateLookupIn.invoke(null, declaring, lookup);
                 Object varHandle = findStaticVarHandle.invoke(privLookup, declaring, field.getName(), field.getType());
-                varHandleSetStatic.invoke(varHandle, value);
+                varHandleSetStatic.invoke(varHandle, new Object[] {value});
                 return;
             }
             catch (Throwable t)
@@ -253,7 +253,7 @@ public final class FieldWritable
                 Object lookup = lookupMethod.invoke(null);
                 Object privLookup = privateLookupIn.invoke(null, declaring, lookup);
                 Object varHandle = findVarHandle.invoke(privLookup, declaring, field.getName(), field.getType());
-                varHandleSet.invoke(varHandle, target, value);
+                varHandleSet.invoke(varHandle, new Object[] {target, value});
                 return;
             }
             catch (Throwable t)
