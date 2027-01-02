@@ -41,6 +41,15 @@ public final class FieldWritable
     private static Method unsafeStaticFieldBase;    // Unsafe.staticFieldBase(Field)
     private static Method unsafeObjectFieldOffset;   // Unsafe.objectFieldOffset(Field)
     private static Method unsafePutObjectVolatile;   // Unsafe.putObjectVolatile(Object, long, Object)
+    private static Method unsafeAllocateInstance;      // Unsafe.allocateInstance(Class)
+    private static Method unsafePutBooleanVolatile;   // Unsafe.putBooleanVolatile(Object, long, boolean)
+    private static Method unsafePutByteVolatile;      // Unsafe.putByteVolatile(Object, long, byte)
+    private static Method unsafePutShortVolatile;     // Unsafe.putShortVolatile(Object, long, short)
+    private static Method unsafePutIntVolatile;       // Unsafe.putIntVolatile(Object, long, int)
+    private static Method unsafePutLongVolatile;      // Unsafe.putLongVolatile(Object, long, long)
+    private static Method unsafePutCharVolatile;      // Unsafe.putCharVolatile(Object, long, char)
+    private static Method unsafePutFloatVolatile;     // Unsafe.putFloatVolatile(Object, long, float)
+    private static Method unsafePutDoubleVolatile;    // Unsafe.putDoubleVolatile(Object, long, double)
     private static boolean unsafeReady = false;
 
     /** One-shot warning so a recurring VarHandle failure does not spam the log. */
@@ -135,6 +144,15 @@ public final class FieldWritable
             unsafeStaticFieldBase = unsafeClass.getMethod("staticFieldBase", Field.class);
             unsafeObjectFieldOffset = unsafeClass.getMethod("objectFieldOffset", Field.class);
             unsafePutObjectVolatile = unsafeClass.getMethod("putObjectVolatile", Object.class, long.class, Object.class);
+            unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+            unsafePutBooleanVolatile = unsafeClass.getMethod("putBooleanVolatile", Object.class, long.class, boolean.class);
+            unsafePutByteVolatile = unsafeClass.getMethod("putByteVolatile", Object.class, long.class, byte.class);
+            unsafePutShortVolatile = unsafeClass.getMethod("putShortVolatile", Object.class, long.class, short.class);
+            unsafePutIntVolatile = unsafeClass.getMethod("putIntVolatile", Object.class, long.class, int.class);
+            unsafePutLongVolatile = unsafeClass.getMethod("putLongVolatile", Object.class, long.class, long.class);
+            unsafePutCharVolatile = unsafeClass.getMethod("putCharVolatile", Object.class, long.class, char.class);
+            unsafePutFloatVolatile = unsafeClass.getMethod("putFloatVolatile", Object.class, long.class, float.class);
+            unsafePutDoubleVolatile = unsafeClass.getMethod("putDoubleVolatile", Object.class, long.class, double.class);
         }
         catch (Throwable ignored)
         {
@@ -251,7 +269,7 @@ public final class FieldWritable
             try
             {
                 long offset = (Long) unsafeObjectFieldOffset.invoke(unsafeInstance, field);
-                unsafePutObjectVolatile.invoke(unsafeInstance, target, offset, value);
+                writeTyped(unsafeInstance, field, target, offset, value);
                 return;
             }
             catch (Throwable unsafeFailure)
@@ -279,6 +297,76 @@ public final class FieldWritable
             e.initCause(varHandleFailure);
             throw e;
         }
+    }
+
+    /**
+     * Write a value into a field at the given object offset, dispatching on the
+     * field's declared type. Unsafe memory writes must use the typed variant for
+     * primitives: a plain putObject would write a reference into primitive storage
+     * and corrupt the value.
+     */
+    private static void writeTyped(Object unsafeInstance, Field field, Object target, long offset, Object value) throws Exception
+    {
+        Class<?> type = field.getType();
+        if (type == boolean.class)
+        {
+            unsafePutBooleanVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == byte.class)
+        {
+            unsafePutByteVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == short.class)
+        {
+            unsafePutShortVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == int.class)
+        {
+            unsafePutIntVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == long.class)
+        {
+            unsafePutLongVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == char.class)
+        {
+            unsafePutCharVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == float.class)
+        {
+            unsafePutFloatVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else if (type == double.class)
+        {
+            unsafePutDoubleVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+        else
+        {
+            unsafePutObjectVolatile.invoke(unsafeInstance, target, offset, value);
+        }
+    }
+
+    /**
+     * Allocate an instance of a class without calling any constructor, including
+     * enum classes. This is the supported workaround for the Java 17+ restriction
+     * on reflectively creating enum objects (Constructor.newInstance throws
+     * "Cannot reflectively create enum objects" for enums, and the
+     * ReflectionFactory-generated constructor no longer carries a pre-installed
+     * accessor on Java 27, so the check still fires). The caller is responsible
+     * for initializing the instance's fields (use {@link #setInstanceField}).
+     *
+     * @param clazz the class to instantiate
+     * @return a new instance, uninitialized
+     * @throws Exception if the allocation fails
+     */
+    public static Object allocateInstance(Class<?> clazz) throws Exception
+    {
+        initUnsafe();
+        if (unsafeInstance == null)
+        {
+            throw new IllegalAccessException("FieldWritable: sun.misc.Unsafe unavailable; cannot allocate instance of " + clazz.getName());
+        }
+        return unsafeAllocateInstance.invoke(unsafeInstance, clazz);
     }
 
     private static void warnOnce(Throwable varHandleFailure)

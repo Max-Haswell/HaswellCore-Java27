@@ -22,7 +22,6 @@ import net.minecraft.util.MovingObjectPosition.MovingObjectType;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.gen.structure.StructureStrongholdPieces.Stronghold.Door;
 import net.minecraftforge.classloading.FMLForgePlugin;
-import sun.reflect.ReflectionFactory;
 
 public class EnumHelper
 {
@@ -108,10 +107,10 @@ public class EnumHelper
 
     private static void setup()
     {
-        // ReflectionFactory is still present on Java 9-27 in the jdk.unsupported
-        // module and remains the supported way to bypass the Java 17+ restriction
-        // on reflectively creating enum objects. It is fetched lazily by
-        // makeEnum; field writes use FieldWritable (VarHandle on Java 9+).
+        // Enum instances are created via FieldWritable.allocateInstance (sun.misc.Unsafe,
+        // which bypasses the Java 17+ "Cannot reflectively create enum objects"
+        // restriction that applies to Constructor.newInstance); field writes use
+        // FieldWritable (VarHandle on Java 9+).
         isSetup = true;
     }
 
@@ -120,15 +119,29 @@ public class EnumHelper
      * Also modified for use in decompiled code.
      * Found at: http://niceideas.ch/roller2/badtrash/entry/java_create_enum_instances_dynamically
      */
-    private static Constructor<?> getEnumConstructor(Class<?> enumClass, Class<?>[] additionalParameterTypes) throws Exception
+    /**
+     * Find a declared field by name in a class or any of its superclasses.
+     *
+     * @param clazz the class to search
+     * @param name the field name
+     * @return the field
+     * @throws NoSuchFieldException if not found
+     */
+    private static Field findField(Class<?> clazz, String name) throws NoSuchFieldException
     {
-        Class<?>[] parameterTypes = new Class[additionalParameterTypes.length + 2];
-        parameterTypes[0] = String.class;
-        parameterTypes[1] = int.class;
-        System.arraycopy(additionalParameterTypes, 0, parameterTypes, 2, additionalParameterTypes.length);
-        Constructor<?> ctor = enumClass.getDeclaredConstructor(parameterTypes);
-        ctor.setAccessible(true);
-        return ctor;
+        Class<?> current = clazz;
+        while (current != null)
+        {
+            try
+            {
+                return current.getDeclaredField(name);
+            }
+            catch (NoSuchFieldException e)
+            {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(clazz.getName() + "#" + name);
     }
 
     private static < T extends Enum<? >> T makeEnum(Class<T> enumClass, String value, int ordinal, Class<?>[] additionalTypes, Object[] additionalValues) throws Exception
@@ -137,17 +150,33 @@ public class EnumHelper
         parms[0] = value;
         parms[1] = Integer.valueOf(ordinal);
         System.arraycopy(additionalValues, 0, parms, 2, additionalValues.length);
-        Constructor<?> ctor = getEnumConstructor(enumClass, additionalTypes);
-
         // Java 17+ throws "Cannot reflectively create enum objects" from
-        // Constructor.newInstance when the declaring class is an enum. The check
-        // only fires when a ConstructorAccessor has to be fabricated; a constructor
-        // produced by ReflectionFactory.newConstructorForSerialization has its
-        // accessor pre-installed, so invoking it bypasses the restriction while
-        // still calling the real enum constructor (custom fields get initialized).
-        Constructor<?> serCtor = ReflectionFactory.getReflectionFactory()
-                .newConstructorForSerialization(enumClass, ctor);
-        return enumClass.cast(serCtor.newInstance(parms));
+        // Constructor.newInstance when the declaring class is an enum, and the
+        // ReflectionFactory-generated constructor no longer carries a pre-installed
+        // accessor on Java 27, so the check still fires there. Allocate the enum
+        // instance without calling any constructor (FieldWritable/Unsafe) and
+        // initialize its fields directly: name and ordinal from the Enum base
+        // class, then the additional values in field-declaration order.
+        Object instance = FieldWritable.allocateInstance(enumClass);
+
+        FieldWritable.setInstanceField(findField(Enum.class, "name"), instance, value);
+        FieldWritable.setInstanceField(findField(Enum.class, "ordinal"), instance, Integer.valueOf(ordinal));
+
+        int i = 0;
+        for (Field field : enumClass.getDeclaredFields())
+        {
+            if (field.isSynthetic() || Modifier.isStatic(field.getModifiers()))
+            {
+                continue;
+            }
+            if (i >= additionalValues.length)
+            {
+                break;
+            }
+            FieldWritable.setInstanceField(field, instance, additionalValues[i]);
+            i++;
+        }
+        return enumClass.cast(instance);
     }
 
     public static void setFailsafeFieldValue(Field field, Object target, Object value) throws Exception
