@@ -146,6 +146,7 @@
     "Create enum instances via Unsafe.allocateInstance instead of Constructor.newInstance": "Создание enum-объектов через Unsafe.allocateInstance вместо Constructor.newInstance",
     "Wrap VarHandle set invoke args to handle the Java 27 varargs signature": "Упаковка аргументов вызова VarHandle.set для вариативной сигнатуры Java 27",
     "Invoke VarHandle.set via a polymorphic MethodHandle instead of Method.invoke": "Вызов VarHandle.set через полиморфный MethodHandle вместо Method.invoke",
-    "Improve build failure diagnosis to always include the build log tail": "Улучшение диагностики ошибок сборки: добавление конца лога сборки"
+    "Improve build failure diagnosis to always include the build log tail": "Улучшение диагностики ошибок сборки: добавление конца лога сборки",
+    "Invoke VarHandle.set via MethodHandle.invokeWithArguments instead of the signature-polymorphic MethodHandle.invoke": "Вызов VarHandle.set через MethodHandle.invokeWithArguments вместо signature-polymorphic MethodHandle.invoke"
   }
 }

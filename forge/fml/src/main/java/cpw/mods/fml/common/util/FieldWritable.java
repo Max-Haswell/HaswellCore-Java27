@@ -33,7 +33,7 @@ public final class FieldWritable
     private static Method findStaticVarHandle; // Lookup.findStaticVarHandle(Class, String, Class)
     private static Method findVirtual;         // Lookup.findVirtual(Class, String, MethodType)
     private static Method methodTypeMethod;    // MethodType.methodType(Class, Class...)
-    private static Method methodHandleInvoke;  // MethodHandle.invoke(Object...)
+    private static Method methodHandleInvoke;  // MethodHandle.invokeWithArguments(Object...)
     private static Object varHandleSetHandle;  // polymorphic MethodHandle for VarHandle.set (cached)
     private static boolean varHandleReady = false;
     private static Throwable varHandleInitFailure;   // reason VarHandle init failed (diagnostics)
@@ -67,6 +67,12 @@ public final class FieldWritable
      * is exactly the handle the invokedynamic bootstrap uses for such methods and
      * dispatches to the actual access mode; it serves both the static
      * ({@code set(value)}) and instance ({@code set(receiver, value)}) forms.
+     *
+     * <p>The handle itself is signature-polymorphic, so it cannot be invoked via
+     * {@code Method.invoke} on {@code MethodHandle.invoke} (also signature-polymorphic);
+     * it is executed with {@code MethodHandle.invokeWithArguments(Object...)}, a regular
+     * (non-polymorphic) method that performs the dispatch internally and is safe to call
+     * reflectively.
      */
     private static Object getVarHandleSetHandle(Object privLookup) throws Exception
     {
@@ -97,7 +103,10 @@ public final class FieldWritable
             findStaticVarHandle = lookupClass.getMethod("findStaticVarHandle", Class.class, String.class, Class.class);
             findVirtual = lookupClass.getMethod("findVirtual", Class.class, String.class, methodTypeClass);
             methodTypeMethod = methodTypeClass.getMethod("methodType", Class.class, Class[].class);
-            methodHandleInvoke = methodHandleClass.getMethod("invoke", Object[].class);
+            // MethodHandle.invoke is signature-polymorphic (native + varargs) and cannot be
+            // called reflectively; invokeWithArguments is a regular method that dispatches
+            // the polymorphic handle internally and is reflectively safe.
+            methodHandleInvoke = methodHandleClass.getMethod("invokeWithArguments", Object[].class);
             varHandleReady = true;
         }
         catch (Throwable t)
