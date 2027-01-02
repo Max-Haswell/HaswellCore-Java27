@@ -142,6 +142,7 @@
     "Fix FieldWritable to always try Unsafe before the broken legacy path": "Исправление FieldWritable: Unsafe теперь всегда пробуется до сломанного legacy-пути",
     "Resolve VarHandle.set with Java 27 varargs signature": "Резолюция VarHandle.set с вариативной сигнатурой Java 27",
     "Make VarHandle.set resolution signature-proof and log init failure": "Устойчивая резолюция VarHandle.set и вывод причины инициализации в логе",
-    "Fix enum creation on Java 17+: use ReflectionFactory in EnumHelper.makeEnum": "Исправление создания enum на Java 17+: использование ReflectionFactory в EnumHelper.makeEnum"
+    "Fix enum creation on Java 17+: use ReflectionFactory in EnumHelper.makeEnum": "Исправление создания enum на Java 17+: использование ReflectionFactory в EnumHelper.makeEnum",
+    "Create enum instances via Unsafe.allocateInstance instead of Constructor.newInstance": "Создание enum-объектов через Unsafe.allocateInstance вместо Constructor.newInstance"
   }
 }
