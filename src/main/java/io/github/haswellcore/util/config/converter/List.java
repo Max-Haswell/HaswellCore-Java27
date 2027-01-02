@@ -40,7 +40,10 @@ public class List implements Converter {
         } catch (Exception e) {
         }
 
-        java.util.List values = (java.util.List) section;
+        // A YAML key with an empty value loads as null, and a mismatched value can be a
+        // ConfigSection; treat anything that is not a List as an empty list instead of
+        // throwing a NullPointerException/ClassCastException during config load.
+        java.util.List values = (section instanceof java.util.List) ? (java.util.List) section : new ArrayList();
 
         if (genericType != null && genericType.getActualTypeArguments()[0] instanceof Class) {
             Converter converter = internalConverter.getConverter((Class) genericType.getActualTypeArguments()[0]);

@@ -5,6 +5,7 @@ import io.github.haswellcore.util.config.ConfigSection;
 import io.github.haswellcore.util.config.YamlConfig;
 
 import java.lang.reflect.ParameterizedType;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -31,7 +32,10 @@ public class Config implements Converter {
             obj.addConverter(aClass);
         }
 
-        obj.loadFromMap((section instanceof Map) ? (Map) section : ((ConfigSection) section).getRawMap(), type);
+        // An empty/missing YAML value loads as null; start from an empty map instead of
+        // throwing a NullPointerException during config load.
+        obj.loadFromMap((section instanceof Map) ? (Map) section
+                : (section != null ? ((ConfigSection) section).getRawMap() : new HashMap<>()), type);
         return obj;
     }
     

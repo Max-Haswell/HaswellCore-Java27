@@ -36,7 +36,10 @@ public class Set implements Converter {
 
     @Override
     public Object fromConfig(Class type, Object section, ParameterizedType genericType) throws Exception {
-        java.util.List<Object> values = (java.util.List<Object>) section;
+        // A YAML key with an empty value loads as null, and a mismatched value can be a
+        // ConfigSection; treat anything that is not a List as an empty list instead of
+        // throwing a NullPointerException/ClassCastException during config load.
+        java.util.List<Object> values = (section instanceof java.util.List) ? (java.util.List<Object>) section : new ArrayList<>();
         java.util.Set<Object> newList = new HashSet<>();
 
         try {
