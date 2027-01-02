@@ -139,6 +139,7 @@
     "Add --enable-final-field-mutation to silence Java 27 final-field mutation warnings": "Добавлен флаг --enable-final-field-mutation для подавления предупреждений о мутации final-полей в Java 27",
     "Skip mapanit RUS_SUBJ commits in release notes generation": "Исключение mapanit-коммитов из генерации релиз-нот",
     "Make FieldWritable VarHandle init atomic and fix sun.misc add-opens module": "Атомарная инициализация VarHandle в FieldWritable и исправление модуля add-opens для sun.misc",
-    "Fix FieldWritable to always try Unsafe before the broken legacy path": "Исправление FieldWritable: Unsafe теперь всегда пробуется до сломанного legacy-пути"
+    "Fix FieldWritable to always try Unsafe before the broken legacy path": "Исправление FieldWritable: Unsafe теперь всегда пробуется до сломанного legacy-пути",
+    "Resolve VarHandle.set with Java 27 varargs signature": "Резолюция VarHandle.set с вариативной сигнатурой Java 27"
   }
 }
