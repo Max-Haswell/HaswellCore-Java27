@@ -94,10 +94,15 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         ERRORS=$(grep -iE 'error|exception|cannot|what|\.java:|symbol:|location:' /tmp/build.log 2>/dev/null | tail -c 20000)
+        TAIL=$(tail -c 8000 /tmp/build.log 2>/dev/null)
         if [ -z "$ERRORS" ]; then
           ERRORS="(no error lines found in build.log)"
-          tail -c 8000 /tmp/build.log 2>/dev/null
         fi
+        echo "$TAIL" >> /tmp/diagnose_body.txt
+        ERRORS="$ERRORS
+
+--- last 8000 chars of build.log ---
+$TAIL"
         echo "=== attempting issue create ==="
         gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$ERRORS"
         rc=$?
