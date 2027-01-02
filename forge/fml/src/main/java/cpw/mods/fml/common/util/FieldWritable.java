@@ -49,7 +49,6 @@ public final class FieldWritable
         {
             return;
         }
-        varHandleReady = true;
         try
         {
             Class<?> methodHandles = Class.forName("java.lang.invoke.MethodHandles");
@@ -61,10 +60,18 @@ public final class FieldWritable
             findStaticVarHandle = lookupClass.getMethod("findStaticVarHandle", Class.class, String.class, Class.class);
             varHandleSet = varHandleClass.getMethod("set", Object.class, Object.class);
             varHandleSetStatic = varHandleClass.getMethod("set", Object.class);
+            varHandleReady = true;
         }
         catch (Throwable ignored)
         {
-            // VarHandle unavailable (Java 8); Unsafe and legacy paths will be used.
+            // VarHandle API incomplete (e.g. a method could not be resolved on this
+            // JDK): treat as unavailable and use the Unsafe/legacy paths.
+            lookupMethod = null;
+            privateLookupIn = null;
+            findVarHandle = null;
+            findStaticVarHandle = null;
+            varHandleSet = null;
+            varHandleSetStatic = null;
         }
     }
 
@@ -102,7 +109,7 @@ public final class FieldWritable
     public static void setStaticField(Field field, Object value) throws Exception
     {
         initVarHandle();
-        if (privateLookupIn != null)
+        if (privateLookupIn != null && lookupMethod != null && findStaticVarHandle != null && varHandleSetStatic != null)
         {
             Throwable varHandleFailure = null;
             try
@@ -171,7 +178,7 @@ public final class FieldWritable
     public static void setInstanceField(Field field, Object target, Object value) throws Exception
     {
         initVarHandle();
-        if (privateLookupIn != null)
+        if (privateLookupIn != null && lookupMethod != null && findVarHandle != null && varHandleSet != null)
         {
             Throwable varHandleFailure = null;
             try
