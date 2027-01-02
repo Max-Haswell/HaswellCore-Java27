@@ -101,8 +101,8 @@ jobs:
         echo "$TAIL" >> /tmp/diagnose_body.txt
         ERRORS="$ERRORS
 
---- last 8000 chars of build.log ---
-$TAIL"
+        --- last 8000 chars of build.log ---
+        $TAIL"
         echo "=== attempting issue create ==="
         gh issue create --title "Build error diagnosis ${{ github.run_id }}" --body "$ERRORS"
         rc=$?
