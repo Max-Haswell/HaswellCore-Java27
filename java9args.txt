@@ -40,6 +40,11 @@ java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED
 --add-opens
 java.sql.rowset/javax.sql.rowset.serial=ALL-UNNAMED
 --enable-native-access=ALL-UNNAMED
+# RetroFuturaBootstrap's UnsafeReflectionRedirector writes into final static fields
+# (e.g. sun.nio.ch.SelectorImpl.selectedKeys for Netty selector key sets). Java 27
+# warns about every reflective final-field mutation and will block it in a future
+# release; this flag opts the server into the allowed behavior without warnings.
+--enable-final-field-mutation=ALL-UNNAMED
 
 # --- Java 27 performance tuning (HaswellCore) ---
 # JEP 523 made G1 the default GC in all environments on JDK 27; pin it explicitly
