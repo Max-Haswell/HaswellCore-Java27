@@ -22,6 +22,7 @@ import net.minecraft.util.MovingObjectPosition.MovingObjectType;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.gen.structure.StructureStrongholdPieces.Stronghold.Door;
 import net.minecraftforge.classloading.FMLForgePlugin;
+import sun.reflect.ReflectionFactory;
 
 public class EnumHelper
 {
@@ -107,9 +108,10 @@ public class EnumHelper
 
     private static void setup()
     {
-        // No-op: the legacy ReflectionFactory machinery was removed in Java 27.
-        // Enum construction now uses Constructor.newInstance directly and field
-        // writes use FieldWritable (VarHandle on Java 9+).
+        // ReflectionFactory is still present on Java 9-27 in the jdk.unsupported
+        // module and remains the supported way to bypass the Java 17+ restriction
+        // on reflectively creating enum objects. It is fetched lazily by
+        // makeEnum; field writes use FieldWritable (VarHandle on Java 9+).
         isSetup = true;
     }
 
@@ -136,7 +138,16 @@ public class EnumHelper
         parms[1] = Integer.valueOf(ordinal);
         System.arraycopy(additionalValues, 0, parms, 2, additionalValues.length);
         Constructor<?> ctor = getEnumConstructor(enumClass, additionalTypes);
-        return enumClass.cast(ctor.newInstance(parms));
+
+        // Java 17+ throws "Cannot reflectively create enum objects" from
+        // Constructor.newInstance when the declaring class is an enum. The check
+        // only fires when a ConstructorAccessor has to be fabricated; a constructor
+        // produced by ReflectionFactory.newConstructorForSerialization has its
+        // accessor pre-installed, so invoking it bypasses the restriction while
+        // still calling the real enum constructor (custom fields get initialized).
+        Constructor<?> serCtor = ReflectionFactory.getReflectionFactory()
+                .newConstructorForSerialization(enumClass, ctor);
+        return enumClass.cast(serCtor.newInstance(parms));
     }
 
     public static void setFailsafeFieldValue(Field field, Object target, Object value) throws Exception
