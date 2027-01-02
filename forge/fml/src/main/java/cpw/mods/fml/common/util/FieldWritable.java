@@ -13,11 +13,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * path is only used when the VarHandle API is entirely unavailable (Java 8). On Java 9+ the writes
  * go through a {@code VarHandle} obtained via
  * {@code MethodHandles.privateLookupIn(...).findVarHandle(...)/findStaticVarHandle(...)}, which can
- * write final fields directly. If the VarHandle path fails for any reason, a
+ * write final fields directly. If the VarHandle path is unavailable or fails for any reason, a
  * {@code sun.misc.Unsafe} fallback (staticFieldBase/putObjectVolatile) still performs the write on
  * Java 9-27; Unsafe is deprecated but functional, and it is only used when the supported VarHandle
- * mechanism cannot do the job. Because the build toolchain is JDK 8 (no VarHandle at compile time),
- * both the VarHandle and Unsafe APIs are reached via reflection.</p>
+ * mechanism cannot do the job. Only if both VarHandle and Unsafe are unavailable (Java 8) does the
+ * code fall back to stripping the FINAL modifier via the {@code Field.modifiers} field. Because the
+ * build toolchain is JDK 8 (no VarHandle at compile time), both the VarHandle and Unsafe APIs are
+ * reached via reflection.</p>
  */
 public final class FieldWritable
 {
@@ -109,9 +111,11 @@ public final class FieldWritable
     public static void setStaticField(Field field, Object value) throws Exception
     {
         initVarHandle();
+        initUnsafe();
+        Throwable varHandleFailure = null;
+
         if (privateLookupIn != null && lookupMethod != null && findStaticVarHandle != null && varHandleSetStatic != null)
         {
-            Throwable varHandleFailure = null;
             try
             {
                 field.setAccessible(true);
@@ -127,43 +131,43 @@ public final class FieldWritable
                 // Remember why the VarHandle path failed; try the Unsafe fallback next.
                 varHandleFailure = t;
             }
+        }
 
-            initUnsafe();
-            if (unsafeInstance != null)
+        if (unsafeInstance != null)
+        {
+            warnOnce(varHandleFailure);
+            try
             {
-                warnOnce(varHandleFailure);
-                try
-                {
-                    Object base = unsafeStaticFieldBase.invoke(unsafeInstance, field);
-                    long offset = (Long) unsafeStaticFieldOffset.invoke(unsafeInstance, field);
-                    unsafePutObjectVolatile.invoke(unsafeInstance, base, offset, value);
-                    return;
-                }
-                catch (Throwable unsafeFailure)
-                {
-                    Exception e = new IllegalAccessException("FieldWritable: unable to write static field " + field
-                            + " (VarHandle: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage()
-                            + "; Unsafe: " + unsafeFailure.getClass().getName() + ": " + unsafeFailure.getMessage() + ")");
-                    e.initCause(unsafeFailure);
-                    e.addSuppressed(varHandleFailure);
-                    throw e;
-                }
+                Object base = unsafeStaticFieldBase.invoke(unsafeInstance, field);
+                long offset = (Long) unsafeStaticFieldOffset.invoke(unsafeInstance, field);
+                unsafePutObjectVolatile.invoke(unsafeInstance, base, offset, value);
+                return;
             }
-
-            // Neither VarHandle nor Unsafe is available; fall back to the Java 8 trick,
-            // which is the only remaining mechanism (and the only one that works on Java 8).
-            setFieldLegacy(field, null, value);
-            if (varHandleFailure != null)
+            catch (Throwable unsafeFailure)
             {
-                Exception e = new IllegalAccessException("FieldWritable: static field write succeeded only via the Java 8 modifiers path; VarHandle failed with "
-                        + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage());
-                e.initCause(varHandleFailure);
+                Exception e = new IllegalAccessException("FieldWritable: unable to write static field " + field
+                        + (varHandleFailure != null
+                                ? " (VarHandle: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage() + ")"
+                                : " (VarHandle unavailable)")
+                        + " (Unsafe: " + unsafeFailure.getClass().getName() + ": " + unsafeFailure.getMessage() + ")");
+                e.initCause(unsafeFailure);
+                if (varHandleFailure != null)
+                {
+                    e.addSuppressed(varHandleFailure);
+                }
                 throw e;
             }
         }
-        else
+
+        // Neither VarHandle nor Unsafe is available; fall back to the Java 8 trick,
+        // which is the only remaining mechanism (and the only one that works on Java 8).
+        setFieldLegacy(field, null, value);
+        if (varHandleFailure != null)
         {
-            setFieldLegacy(field, null, value);
+            Exception e = new IllegalAccessException("FieldWritable: static field write succeeded only via the Java 8 modifiers path; VarHandle failed with "
+                    + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage());
+            e.initCause(varHandleFailure);
+            throw e;
         }
     }
 
@@ -178,9 +182,11 @@ public final class FieldWritable
     public static void setInstanceField(Field field, Object target, Object value) throws Exception
     {
         initVarHandle();
+        initUnsafe();
+        Throwable varHandleFailure = null;
+
         if (privateLookupIn != null && lookupMethod != null && findVarHandle != null && varHandleSet != null)
         {
-            Throwable varHandleFailure = null;
             try
             {
                 field.setAccessible(true);
@@ -196,41 +202,41 @@ public final class FieldWritable
                 // Remember why the VarHandle path failed; try the Unsafe fallback next.
                 varHandleFailure = t;
             }
+        }
 
-            initUnsafe();
-            if (unsafeInstance != null)
+        if (unsafeInstance != null)
+        {
+            warnOnce(varHandleFailure);
+            try
             {
-                warnOnce(varHandleFailure);
-                try
-                {
-                    long offset = (Long) unsafeObjectFieldOffset.invoke(unsafeInstance, field);
-                    unsafePutObjectVolatile.invoke(unsafeInstance, target, offset, value);
-                    return;
-                }
-                catch (Throwable unsafeFailure)
-                {
-                    Exception e = new IllegalAccessException("FieldWritable: unable to write instance field " + field
-                            + " on target " + target + " (VarHandle: " + varHandleFailure.getClass().getName() + ": "
-                            + varHandleFailure.getMessage() + "; Unsafe: " + unsafeFailure.getClass().getName()
-                            + ": " + unsafeFailure.getMessage() + ")");
-                    e.initCause(unsafeFailure);
-                    e.addSuppressed(varHandleFailure);
-                    throw e;
-                }
+                long offset = (Long) unsafeObjectFieldOffset.invoke(unsafeInstance, field);
+                unsafePutObjectVolatile.invoke(unsafeInstance, target, offset, value);
+                return;
             }
-
-            setFieldLegacy(field, target, value);
-            if (varHandleFailure != null)
+            catch (Throwable unsafeFailure)
             {
-                Exception e = new IllegalAccessException("FieldWritable: instance field write succeeded only via the Java 8 modifiers path; VarHandle failed with "
-                        + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage());
-                e.initCause(varHandleFailure);
+                Exception e = new IllegalAccessException("FieldWritable: unable to write instance field " + field
+                        + " on target " + target
+                        + (varHandleFailure != null
+                                ? " (VarHandle: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage() + ")"
+                                : " (VarHandle unavailable)")
+                        + " (Unsafe: " + unsafeFailure.getClass().getName() + ": " + unsafeFailure.getMessage() + ")");
+                e.initCause(unsafeFailure);
+                if (varHandleFailure != null)
+                {
+                    e.addSuppressed(varHandleFailure);
+                }
                 throw e;
             }
         }
-        else
+
+        setFieldLegacy(field, target, value);
+        if (varHandleFailure != null)
         {
-            setFieldLegacy(field, target, value);
+            Exception e = new IllegalAccessException("FieldWritable: instance field write succeeded only via the Java 8 modifiers path; VarHandle failed with "
+                    + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage());
+            e.initCause(varHandleFailure);
+            throw e;
         }
     }
 
@@ -238,8 +244,11 @@ public final class FieldWritable
     {
         if (varHandleWarningLogged.compareAndSet(false, true))
         {
-            System.err.println("[FieldWritable] VarHandle writes failed; falling back to deprecated sun.misc.Unsafe field writes. "
-                    + "First failure: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage());
+            System.err.println("[FieldWritable] Using deprecated sun.misc.Unsafe field writes "
+                    + (varHandleFailure != null
+                            ? "(VarHandle unavailable or failed: " + varHandleFailure.getClass().getName() + ": " + varHandleFailure.getMessage() + ")"
+                            : "(VarHandle API unavailable on this JVM)")
+                    + ".");
         }
     }
 
